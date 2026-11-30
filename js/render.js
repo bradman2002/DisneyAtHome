@@ -69,7 +69,7 @@ function frame(rdt){
  if(catchCover()){BUB=[];return} /* covered: nothing to draw */
  paradeSync();pageantSync();if(typeof osbSync==='function')osbSync();welcomeSync();anthemSync();kissSync();lumSync();fmSync();if(DL){wocSync();clSync()}tolSync();if(typeof birdSync==='function')birdSync();
  if(typeof RIDE!=='undefined'&&RIDE.on){rideFrame(rdt);BUB=[];return} /* riding in a monorail's front cab (ride.js) */
- if(SV.on){if(HS14&&typeof osbStreet==='function')osbStreet(rdt);else drawStreet(rdt);BUB=[];return} /* legacy 2014: Streets of America instead of Main Street */
+ if(SV.on){if(HS14&&typeof osbStreet==='function'){try{osbStreet(rdt)}catch(e){if(typeof OSB!=='undefined')OSB.errs.push('street: '+e.message);console.error(e)}}else drawStreet(rdt);BUB=[];return} /* legacy 2014: Streets of America instead of Main Street */
  {const k=typeof TV!=='undefined'&&TV.on?.035:.18;cam.x+=(cam.tx-cam.x)*k;cam.y+=(cam.ty-cam.y)*k;cam.m+=(cam.tm-cam.m)*k; /* TV mode glides between shots */
   if(Math.abs(cam.tm-cam.m)<cam.m*.0015)cam.m=cam.tm;if(Math.abs(cam.tx-cam.x)<.04)cam.x=cam.tx;if(Math.abs(cam.ty-cam.y)<.04)cam.y=cam.ty} /* then settle exactly, rather than creeping closer by ever-smaller amounts (which kept the picture shimmering) */
  if(follow){const o=vehPos(follow);if(o){cam.tx=o[0];cam.ty=o[1]}}clampCam();
@@ -91,7 +91,7 @@ function frame(rdt){
   cx.globalAlpha=la*.55;const[ux,uy]=MAP.castleAt,g=cx.createRadialGradient(ux,uy-10,4,ux,uy-40,82);g.addColorStop(0,'rgba(170,140,255,.9)');g.addColorStop(1,'rgba(120,120,255,0)');cx.fillStyle=g;cx.fillRect(ux-83,uy-123,166,166);
   if(fwd>0&&OSM.lands.ms){cx.globalAlpha=1;cx.globalCompositeOperation='multiply';const m=1-.55*fwd;cx.fillStyle=`rgb(${Math.round(255*m)},${Math.round(255*(m+.03))},${Math.round(255*Math.min(1,m+.15))})`;cx.beginPath();OSM.lands.ms.forEach(([x,y],i)=>i?cx.lineTo(x,y):cx.moveTo(x,y));cx.closePath();cx.fill();cx.globalCompositeOperation='lighter'}} /* Main Street much darker still, as in the park; the castle keeps its light. The whole outer circle (centre uy-40, radius 82), so no square edge shows */
  sseNight(now,la,z);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';
- drawPageant(now,1);lumDraw(now);fmDraw(now);if(DL){wocDraw(now);clDraw(now)}tolDraw(now);drawSkyliner(true);for(const b of RBOAT)drawRiverboat(b,true);dlSnow(now);if(typeof osbDraw==='function')osbDraw(now,nf);dsBalloon(z); // the water pageant's lights, and Luminous on World Showcase Lagoon
+ drawPageant(now,1);lumDraw(now);fmDraw(now);if(DL){wocDraw(now);clDraw(now)}tolDraw(now);drawSkyliner(true);for(const b of RBOAT)drawRiverboat(b,true);dlSnow(now);if(typeof osbDraw==='function'){try{osbDraw(now,nf)}catch(e){OSB.errs.push('map: '+e.message);console.error(e)}}dsBalloon(z); // the water pageant's lights, and Luminous on World Showcase Lagoon
  {const g=geyserNow();if(g>0&&nf>.3){const[x0,y0]=P_.geyser;cx.save();cx.globalCompositeOperation='lighter';cx.globalAlpha=Math.min(1,nf)*g*.55;const lg=cx.createLinearGradient(0,y0,0,y0-30);lg.addColorStop(0,'rgba(255,210,150,1)');lg.addColorStop(1,'rgba(255,210,150,0)');cx.fillStyle=lg;cx.fillRect(x0-3.5,y0-30,7,30);cx.restore()}} /* the geyser is floodlit at night */
  if(nf>.35){cx.globalAlpha=Math.min(.9,nf);drawParadeMap(now);cx.globalAlpha=1} // a parade after dark is lit up: draw it again over the night tint
  // castle projections during Happily Ever After

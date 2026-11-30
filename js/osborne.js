@@ -112,7 +112,15 @@ function osbDraw(now,nf){if(!osbLit()||nf<.15)return;const G=osbGeo(),z=zf();
 /* the soundtrack, in time with the dance while the map is near Streets of America */
 function osbNear(){if(!osbLegacy())return 0;if(SV.on)return 1;const G=osbGeo();return Math.max(0,Math.min(1,prox(G.c[0],G.c[1],170)*1.8-.1))}
 const osbPlaying=()=>!OSB.a.audio.paused;
-function osbSync(){const A=OSB.a,a=A.audio,st=typeof CHOREO_OSB!=='undefined'&&osbLegacy()?osbClock():null,near=osbNear(),want=st!==null&&A.ready&&(playing||OSB.only)&&speed===1&&!FF&&near>.02&&st<a.duration-.5;
+/* ?osborne, every frame: the clock stays at 7 pm and stopped whatever else happens (a phone was reaching daytime on the switch back to
+   the map), and with &debug a read-out of the state and any error, for a screenshot */
+OSB.dbg=OSB.only&&/[?&]debug\b/.test(location.search);OSB.errs=[];
+if(OSB.only)addEventListener('error',e=>{OSB.errs.push((e.message||'error')+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno);if(OSB.errs.length>4)OSB.errs.shift()});
+function osbHoldFrame(){if(!OSB.only)return;if(T!==68400)T=68400;playing=false;if(speed!==1)speed=1;if(typeof TV!=='undefined'&&TV.on&&typeof tvStop==='function')tvStop();
+ if(OSB.dbg){let el=document.getElementById('osbDbg');if(!el){el=document.createElement('pre');el.id='osbDbg';el.style.cssText='position:fixed;left:6px;bottom:6px;z-index:99;margin:0;padding:6px 8px;background:rgba(0,0,0,.7);color:#9f9;font:11px/1.35 ui-monospace,monospace;pointer-events:none;max-width:94vw;white-space:pre-wrap';document.body.appendChild(el)}
+  const now=performance.now();OSB.fc=(OSB.fc||0)+1;if(!OSB.fa||now-OSB.fa>1000){OSB.fps=OSB.fc;OSB.fc=0;OSB.fa=now}
+  el.textContent=`T ${fmt(T)}  nf ${nf.toFixed(2)}  ${SV.on?'street':'map'}  fps ${OSB.fps||0}\nplaying ${playing} speed ${speed} live ${typeof LIVE!=='undefined'&&LIVE.follow} bg ${!!BGSEEK}\ncam ${cam.x|0},${cam.y|0} z${cam.m.toFixed(2)}  ${cw}x${ch}@${dpr}  next ${OSB.swAt?Math.round((OSB.swAt-now)/1000):'-'}s\n${OSB.errs.join('\n')}`}}
+function osbSync(){osbHoldFrame();const A=OSB.a,a=A.audio,st=typeof CHOREO_OSB!=='undefined'&&osbLegacy()?osbClock():null,near=osbNear(),want=st!==null&&A.ready&&(playing||OSB.only)&&speed===1&&!FF&&near>.02&&st<a.duration-.5;
  if(!want){if(!a.paused)a.pause();return}setVol(a,(AU.mute?0:AU.v.master)*near);
  if(a.paused){a.currentTime=Math.max(0,st);a.play().catch(()=>{})}else syncTrack(A,a,a.currentTime-st,()=>{a.currentTime=Math.max(0,st)})}
 /* ===== Streets of America street view (owner, 29 Nov 2026: "add a streetview for that like main street ... It should look like this and the

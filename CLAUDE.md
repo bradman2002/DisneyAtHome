@@ -559,6 +559,9 @@ The end goal is a background display: TV mode runs the whole thing unattended on
     no `liveInit`, so no live time pulling it to daytime: that was the phone "jumps to daytime" bug), fetches no soundtrack but
     `audio/osborne.mp3` (`loadTrack` guard) and only the crowd effect, no area or ride music, no wait-time pins, no guests, only Hollywood
     Studios' close-up layer painted, and the map can't be touched (`#cv` pointer-events off). The rest of the park is a still backdrop.
+    `osbHoldFrame` (every frame) pins T to 7 pm, stops the clock and keeps TV mode off; `&debug` shows a read-out of the state and any
+    errors. The frame loop in ui.js now catches an error in `frame()` and carries on (it used to stop for good: the phone "dies on the
+    switch" report), and the street/map light drawing is wrapped too.
   - Moving lights on the map: roofline marquee chasers, canopy colour waves, comets along the strands, the tree's spiral, the turning
     globe, searchlights during a dance. Entertainment has "Watch the lights dance" (`osbWatch`; turns the display on out of season).
   - Street view in legacy is Streets of America (`osbStreet` in osborne.js) instead of Main Street: built like Main Street's view (owner:

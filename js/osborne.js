@@ -141,7 +141,7 @@ function osvGeo(){if(OSV.geo)return OSV.geo;const B=[],r=seeded(2014);
  return OSV.geo={B,ax,W}}
 const OSV_COL=['#ff3fb4','#b04aff','#ffc23a','#4aff8a','#3ad8ff','#ff5a5a','#ff7ad9','#7a8cff','#fff0c8'];
 const osvMix=(a,b,t)=>{const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16),m=k=>Math.round(((pa>>k)&255)+(((pb>>k)&255)-((pa>>k)&255))*t);return'#'+((1<<24)+(m(16)<<16)+(m(8)<<8)+m(0)).toString(16).slice(1)}; /* like mixC, but hex in and out so it can be mixed again */
-function osbStreet(rdt){if(typeof svLayout==='function'&&(!SV.f||SV.dirty&&!SV.hy))svLayout();const G=osvGeo(),t=performance.now()/1000,w=cw,h=ch,f=SV.f*.48,hy=SV.hy+ch*.2,EY=OSV.EY,HW=OSV.HW,c=cx;
+function osbStreet(rdt){if(typeof svLayout==='function'&&(!SV.f||SV.dirty&&!SV.hy))svLayout();const G=osvGeo(),t=performance.now()/1000,w=cw,h=ch,por=ch>cw*1.05,f=por?Math.min(SV.f*.48,cw*1.15):SV.f*.48,hy=por?ch*.6:SV.hy+ch*.2,EY=OSV.EY,HW=OSV.HW,c=cx;
  const P=(X,Y,Z)=>[w/2+(X-SV.pan*.5)*f/Z,hy-(Y-EY)*f/Z];
  const lit=osbLit()&&nf>.15,on=lit?Math.min(1,(nf-.15)/.35):0,s=lit&&typeof CHOREO_OSB!=='undefined'?osbClock():null;let env=0,song=0,bt=0,since=9;
  if(s!==null)[env,song,bt,since]=osbState(s);

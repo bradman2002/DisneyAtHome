@@ -562,6 +562,12 @@ The end goal is a background display: TV mode runs the whole thing unattended on
     `osbHoldFrame` (every frame) pins T to 7 pm, stops the clock and keeps TV mode off; `&debug` shows a read-out of the state and any
     errors. The frame loop in ui.js now catches an error in `frame()` and carries on (it used to stop for good: the phone "dies on the
     switch" report), and the street/map light drawing is wrapped too.
+    Phone fixes (the automatic switch back to the map broke, the manual one didn't): the map now draws a park layer only when it is on
+    screen (it drew all of them every frame, so after 20-30 s in the street view a phone had to bring every park's picture back in one
+    frame); the light page paints only Hollywood Studios' layer; the music on the light page follows the loop directly (syncTrack was
+    seeking the park clock to catch up with it, up to 15 min at a time, once sound played), and `seek`/`seekLater` are made no-ops there;
+    the automatic switch presses the same button as a tap (`osbAutoSwitch`), under a fade through black that can't stick, after touching
+    every map picture in a tiny canvas (`osbWarm`).
   - Moving lights on the map: roofline marquee chasers, canopy colour waves, comets along the strands, the tree's spiral, the turning
     globe, searchlights during a dance. Entertainment has "Watch the lights dance" (`osbWatch`; turns the display on out of season).
   - Street view in legacy is Streets of America (`osbStreet` in osborne.js) instead of Main Street: built like Main Street's view (owner:

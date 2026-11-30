@@ -758,6 +758,7 @@ function buildMap(){
   if(FULL&&cx1>cx0&&cy1>cy0&&(cx1-cx0)*(cy1-cy0)<L0.w*L0.h*.6){const G={x:L0.x,y:L0.y,w:L0.w,h:L0.h},pc=(x0,y0,x1,y1)=>x1-x0>4&&y1-y0>4?{x:x0,y:y0,w:x1-x0,h:y1-y0,r:G,base:null,glow:null}:null,O=3,X1=L0.x+L0.w,Y1=L0.y+L0.h;
    const parts=[pc(cx0,cy0,cx1,cy1),pc(L0.x,L0.y,X1,cy0+O),pc(L0.x,cy1-O,X1,Y1),pc(L0.x,cy0,cx0+O,cy1),pc(cx1-O,cy0,X1,cy1)].filter(Boolean);
    MAP.layers.splice(0,1,...parts)}}
+ if(window.OSB_ONLY&&OSM.regions&&OSM.regions[2]){const R2=OSM.regions[2];MAP.layers=MAP.layers.filter(L=>L.x<R2[2]&&L.x+L.w>R2[0]&&L.y<R2[3]&&L.y+L.h>R2[1])} /* ?osborne: only Hollywood Studios' picture (the other parks are never on screen there) */
  MAP.paintLayer(MAP.layers[0]);
  MAP.base=MAP.layers[0].base;MAP.glow=MAP.layers[0].glow;
  /* the land between the parks: tiles, painted when they come into view and let go after a while away (detailTick) */

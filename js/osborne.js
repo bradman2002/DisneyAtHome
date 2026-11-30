@@ -19,7 +19,17 @@ function osbOnlyHold(){if(!OSB.only)return;OSB.userOn=true;if(OSB.loop0==null)OS
  /* it switches between the map and the street view by itself every 20 to 30 seconds (owner, 29 Nov 2026); a tap on Map / Streets of
     America holds that view for half a minute */
  const now=performance.now();if(OSB.swAt==null)OSB.swAt=now+25000;
- if(now>OSB.swAt&&typeof setView==='function'){if(SV.on){setView(false);frame()}else setView(true);OSB.swAt=now+20000+Math.random()*10000}}
+ if(now>OSB.swAt&&!OSB.fading)osbAutoSwitch()}
+/* The automatic switch does just what a tap on Map / Streets of America does (owner: the manual switch always worked, the automatic one
+   broke on phones), under a short fade through black. Going back to the map it first touches every painted map picture once in a tiny
+   canvas, so the phone has them ready before the first map frame instead of loading them all in that frame. */
+function osbWarm(){try{const t=document.createElement('canvas');t.width=t.height=2;const g=t.getContext('2d');
+ for(const L of[...MAP.layers,...MAP.detail,...(MAP.tiles||[])])for(const k of['base','glow'])if(L[k])g.drawImage(L[k],0,0,2,2)}catch(e){OSB.errs.push('warm: '+e.message)}}
+function osbAutoSwitch(){OSB.fading=true;const toMap=SV.on;let f=document.getElementById('osbFade');
+ if(!f){f=document.createElement('div');f.id='osbFade';f.style.cssText='position:fixed;inset:0;background:#05040a;opacity:0;transition:opacity .4s ease;pointer-events:none;z-index:6';document.body.appendChild(f)}
+ void f.offsetWidth;f.style.opacity='1'; /* straight away, not on the next frame: a late frame could otherwise leave it black */
+ setTimeout(()=>{if(toMap)osbWarm();const btn=document.getElementById(toMap?'vMap':'vStreet');if(btn)btn.click();else setView(!toMap);
+  setTimeout(()=>{f.style.opacity='0';OSB.fading=false;OSB.swAt=performance.now()+20000+Math.random()*10000},250)},450)}
 /* full screen: browsers allow it only after a tap or key, so the first one anywhere on the page goes full screen (and starts the sound);
    the full-screen button stays for coming back to it */
 if(OSB.only){const fs1=()=>{removeEventListener('pointerdown',fs1,true);removeEventListener('keydown',fs1,true);if(typeof toggleFS==='function'&&!document.body.classList.contains('fs'))toggleFS()};
@@ -116,13 +126,21 @@ const osbPlaying=()=>!OSB.a.audio.paused;
    the map), and with &debug a read-out of the state and any error, for a screenshot */
 OSB.dbg=OSB.only&&/[?&]debug\b/.test(location.search);OSB.errs=[];
 if(OSB.only)addEventListener('error',e=>{OSB.errs.push((e.message||'error')+' @'+String(e.filename||'').split('/').pop()+':'+e.lineno);if(OSB.errs.length>4)OSB.errs.shift()});
-function osbHoldFrame(){if(!OSB.only)return;if(T!==68400)T=68400;playing=false;if(speed!==1)speed=1;if(typeof TV!=='undefined'&&TV.on&&typeof tvStop==='function')tvStop();
+function osbHoldFrame(){if(!OSB.only)return;if(!OSB.fading){const f_=document.getElementById('osbFade');if(f_&&f_.style.opacity!=='0')f_.style.opacity='0'}if(!OSB.noSeek){OSB.noSeek=true;seek=function(){};seekLater=function(){}} /* nothing may jump the clock here */if(T!==68400)T=68400;playing=false;if(speed!==1)speed=1;if(typeof TV!=='undefined'&&TV.on&&typeof tvStop==='function')tvStop();
  if(OSB.dbg){let el=document.getElementById('osbDbg');if(!el){el=document.createElement('pre');el.id='osbDbg';el.style.cssText='position:fixed;left:6px;bottom:6px;z-index:99;margin:0;padding:6px 8px;background:rgba(0,0,0,.7);color:#9f9;font:11px/1.35 ui-monospace,monospace;pointer-events:none;max-width:94vw;white-space:pre-wrap';document.body.appendChild(el)}
   const now=performance.now();OSB.fc=(OSB.fc||0)+1;if(!OSB.fa||now-OSB.fa>1000){OSB.fps=OSB.fc;OSB.fc=0;OSB.fa=now}
   el.textContent=`T ${fmt(T)}  nf ${nf.toFixed(2)}  ${SV.on?'street':'map'}  fps ${OSB.fps||0}\nplaying ${playing} speed ${speed} live ${typeof LIVE!=='undefined'&&LIVE.follow} bg ${!!BGSEEK}\ncam ${cam.x|0},${cam.y|0} z${cam.m.toFixed(2)}  ${cw}x${ch}@${dpr}  next ${OSB.swAt?Math.round((OSB.swAt-now)/1000):'-'}s\n${OSB.errs.join('\n')}`}}
+/* ?osborne: start the music the moment the browser allows it. A browser that allows autoplay for the site plays it on load; one that
+   blocks it is asked again every 2 s (not every frame), and the first tap or key press starts it inside the gesture, which every browser allows */
+function osbTry(a,st){const now=performance.now();if(OSB.trying||now<(OSB.tryAt||0))return;OSB.trying=true;a.currentTime=Math.max(0,st);
+ const p=a.play();const done=ok=>{OSB.trying=false;if(!ok)OSB.tryAt=performance.now()+2000};if(p&&p.then)p.then(()=>done(true),()=>done(false));else done(true)}
+if(OSB.only){const go=()=>{const a=OSB.a&&OSB.a.audio;if(!a||!a.paused||!OSB.a.ready)return;const st=typeof CHOREO_OSB!=='undefined'?osbClock():null;
+  if(st!==null&&st<a.duration-.5){a.currentTime=Math.max(0,st);a.play().catch(()=>{})}};
+ for(const e of['pointerdown','touchend','keydown','click'])addEventListener(e,go,true)}
 function osbSync(){osbHoldFrame();const A=OSB.a,a=A.audio,st=typeof CHOREO_OSB!=='undefined'&&osbLegacy()?osbClock():null,near=osbNear(),want=st!==null&&A.ready&&(playing||OSB.only)&&speed===1&&!FF&&near>.02&&st<a.duration-.5;
  if(!want){if(!a.paused)a.pause();return}setVol(a,(AU.mute?0:AU.v.master)*near);
- if(a.paused){a.currentTime=Math.max(0,st);a.play().catch(()=>{})}else syncTrack(A,a,a.currentTime-st,()=>{a.currentTime=Math.max(0,st)})}
+ if(a.paused){if(!OSB.only){a.currentTime=Math.max(0,st);a.play().catch(()=>{})}else osbTry(a,st)}else if(OSB.only){if(Math.abs(a.currentTime-st)>.6)a.currentTime=Math.max(0,st)} /* ?osborne: the music follows the looping show and never moves the park clock (syncTrack would seek the clock to catch up) */
+ else syncTrack(A,a,a.currentTime-st,()=>{a.currentTime=Math.max(0,st)})}
 /* ===== Streets of America street view (owner, 29 Nov 2026: "add a streetview for that like main street ... It should look like this and the
    lights should dance", then "the stuff that should be on the roofs and like on the side. There should be people walking on the street ...
    It should feel just like main street, alive"). Built like the Main Street view: real facades in perspective (New York brownstones,

@@ -190,6 +190,6 @@ const RESORT_PAGE={wdw:'index.html',dl:'disneyland.html'};
  document.title=DL?'DisneyAtHome · Disneyland':'DisneyAtHome';const cvv=$('#cv');if(cvv&&DL)cvv.setAttribute('aria-label','Map of the Disneyland Resort');const vw=$('#views');if(vw&&DL)vw.style.display='none'}
 /* the loading screen (#boot in index.html) says what it's waiting for */
 function bootMsg(t){const e=$('#bootMsg');if(e)e.textContent=t}
-loadCastleImage().then(()=>{bootMsg('Painting the map…');return new Promise(r=>setTimeout(r,30))}).then(()=>{try{performance.mark('dah-paint-start')}catch(e){}buildMap();try{performance.mark('dah-map')}catch(e){}resize();reset(7*3600);seekLater(9*3600-900);sync();ui(true);liveInit();soundAuto();
+loadCastleImage().then(()=>{bootMsg('Painting the map…');return new Promise(r=>setTimeout(r,30))}).then(()=>{try{performance.mark('dah-paint-start')}catch(e){}buildMap();try{performance.mark('dah-map')}catch(e){}resize();if(window.OSB_ONLY){reset(19*3600);playing=false}else{reset(7*3600);seekLater(9*3600-900)}sync();ui(true);if(!window.OSB_ONLY)liveInit();soundAuto(); /* ?osborne: 7 pm at once, no catch-up and no live data (live time was pulling it to daytime on phones) */
  let last=performance.now(),uit=0;
  (function loop(n){const dt=Math.min(.1,(n-last)/1000);last=n;frame(dt);if(!loop.shown){loop.shown=1;const b=$('#boot');if(b){b.classList.add('done');setTimeout(()=>b.remove(),500)}} /* the first picture is up: the loading screen goes */uit+=dt;if(uit>.25){uit=0;ui(false)}requestAnimationFrame(loop)})(last)});

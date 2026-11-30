@@ -428,7 +428,7 @@ function drawOverlays(z,now){BUB=[];const c=cx;c.setTransform(dpr,0,0,dpr,0,0);c
  const isSel=(k,i)=>sel&&sel.k===k&&sel.i===i;
  if(document.body.classList.contains('idle')&&!(typeof TV!=='undefined'&&TV.on))return; /* full screen with controls faded: no callouts over the show */
  if(VIEW.layer==='wait'&&!VIEW.fwWaits&&fireEv()&&fireEv().ph==='live'){} // wait times stay out of the way during the fireworks (Filter turns them back on)
- else if(VIEW.layer==='wait'){const list=AT.filter(a=>VIEW.lands.has(a.l)).map(a=>{const s=aStat(a),ok=s==='Operating'||s==='Last riders';return{a,s,ok}}).filter(o=>!(VIEW.hideClosed&&!o.ok));
+ else if(VIEW.layer==='wait'&&!window.OSB_ONLY){const list=AT.filter(a=>VIEW.lands.has(a.l)).map(a=>{const s=aStat(a),ok=s==='Operating'||s==='Last riders';return{a,s,ok}}).filter(o=>!(VIEW.hideClosed&&!o.ok));
   list.sort((p,q)=>(isSel('a',q.a.i)-isSel('a',p.a.i))||(q.a.pop-p.a.pop));
   for(const{a,s,ok}of list){const[sx,sy]=toS(a.x,a.y-(BUB_TOP[a.k]||20));if(sx<-40||sx>cw+40||sy<-10||sy>ch+60)continue;
    const big=ok?String(a.wt):s==='Closed'?'Closed':s==='Delayed'?'Delayed':'Down',small=ok?'Min Wait':null;

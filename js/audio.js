@@ -13,7 +13,7 @@ const LOOPDEF={crowd:'crowd',crowdEv:'crowd',birds:'amb',crickets:'amb',falls:'a
 const LOOPSRC={crowdEv:'crowd'};
 /* Sound files live in the audio/ folder next to index.html. Loop points (seconds) mark the seamless part of each bed. */
 const AUDIO_DIR='audio/';
-const SOUND_FILES=["applause", "applause_big", "bell1", "bell2", "birds", "chimes", "creek", "crickets", "crowd", "doorsclose", "doorsopen", "engine", "falls", "fanfare", "flag", "fw1", "fw2", "fw3", "fw4", "fw5", "fw6", "fwbed", "horse", "hum", "jungle", "lake", "lap", "river", "snare", "trainpass"];
+const SOUND_FILES=window.OSB_ONLY?["crowd"]:["applause", "applause_big", "bell1", "bell2", "birds", "chimes", "creek", "crickets", "crowd", "doorsclose", "doorsopen", "engine", "falls", "fanfare", "flag", "fw1", "fw2", "fw3", "fw4", "fw5", "fw6", "fwbed", "horse", "hum", "jungle", "lake", "lap", "river", "snare", "trainpass"];
 const LOOP_POINTS={"crowd": [0.3, 48.17359], "birds": [0.3, 45.3], "crickets": [0.3, 45.3], "falls": [0.3, 43.93469], "jungle": [0.3, 40.3], "river": [0.3, 44.91869], "lap": [0.3, 45.3], "flag": [0.3, 18.508], "chimes": [0.3, 31.86109], "creek": [0.3, 44.91153], "hum": [0.3, 30.3], "lake": [0.3, 45.3], "engine": [0.3, 4.45706], "fwbed": [0.3, 13.712]};
 async function loadSound(c,n){let err;
  for(let tries=0;tries<4;tries++){ // retry: a busy local server or a decoder hiccup shouldn't lose a sound
@@ -111,7 +111,7 @@ const AM={el:{},vol:{},bad:{},pos:{},off:{}};
    silent. Whatever the parks leave unfilled goes to the resort loop (audio/area-resort.mp3, any hour): it crossfades in as the
    camera pulls out or moves over the lakes and hotels, and gives way as it closes in on a park. Without that file, the loop of the
    park nearest the middle of the screen fills in instead, a little quieter. */
-function areaTargets(){const t=parkAreaTargets();let s=0;for(const k in t)if(k!=='resort')s+=t[k];const r=Math.max(0,Math.min(1,(.6-s)/.6));t.resort=0; /* only once the parks' music is mostly gone, so the two don't play over each other */
+function areaTargets(){if(window.OSB_ONLY)return{}; /* ?osborne: no area music */const t=parkAreaTargets();let s=0;for(const k in t)if(k!=='resort')s+=t[k];const r=Math.max(0,Math.min(1,(.6-s)/.6));t.resort=0; /* only once the parks' music is mostly gone, so the two don't play over each other */
  if(r>.01&&!SV.on){if(!AM.bad.resort)t.resort=r*.85;else{const k=nearPark();if(k&&!AM.bad[k])t[k]=(t[k]||0)+r*.7}}
  return t}
 function nearPark(){const R=[[typeof MKR!=='undefined'&&MKR,'ms'],[typeof EPR!=='undefined'&&EPR,DL?'dca':'ep'],[typeof HSR!=='undefined'&&HSR,'hs'],[typeof AKR!=='undefined'&&AKR,'ak']];let b=null,bd=1e18;

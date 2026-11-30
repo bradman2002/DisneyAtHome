@@ -786,7 +786,7 @@ function detailTick(z){const now=performance.now();if(now-(MAP.dtAt||0)<300)retu
   else if(d.base&&!near&&now-(d.seen||0)>90e3&&d!==MAP.detail[0]&&!MAP.keep)dropDetail(d)}
  /* anywhere else zoomed in close (the resorts round Crescent Lake, the land east of EPCOT...): paint a sharp patch round
     the view, as sharp as the close-ups, and let it go like them; at most four are kept, the oldest goes first */
- if(want&&FULL&&!MAP.dtBusy){const ax=cw/2/z,ay=ch/2/z;
+ if(want&&FULL&&!MAP.dtBusy&&!window.OSB_ONLY){const ax=cw/2/z,ay=ch/2/z; /* not on the ?osborne page: each patch is ~80 MB of picture, too much for a phone switching back from the street view */
   for(const[x,y]of views){if(MAP.detail.some(d=>d.x<=Math.max(0,x-ax)&&d.y<=Math.max(0,y-ay)&&d.x+d.w>=Math.min(W,x+ax)&&d.y+d.h>=Math.min(H,y+ay)))continue;
    const hx=Math.max(450,ax*1.5),hy=Math.max(450,ay*1.5),d=dbox(x-hx,y-hy,x+hx,y+hy,MSS);d.tmp=true;d.seen=now;
    const tmp=MAP.detail.filter(q=>q.tmp);if(tmp.length>=(MAP.keep?12:4)){const o=tmp.reduce((a,b)=>(a.seen||0)<(b.seen||0)?a:b);dropDetail(o)}

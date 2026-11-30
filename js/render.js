@@ -78,9 +78,9 @@ function frame(rdt){
  cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#9fc46e';cx.fillRect(0,0,cv.width,cv.height);
  cx.setTransform(dpr*z,0,0,dpr*z,dpr*(cw/2-cam.x*z),dpr*(ch/2-cam.y*z)); /* not snapped to whole pixels: a slow pan then glides instead of stepping */
  detailTick(z);const vis=d=>d.base&&z*dpr>MAP.mss*1.15&&d.x<cam.x+cw/2/z&&d.x+d.w>cam.x-cw/2/z&&d.y<cam.y+ch/2/z&&d.y+d.h>cam.y-ch/2/z; // sharper close-up layers, once painted
- const tv=d=>d.base&&d.x<cam.x+cw/2/z&&d.x+d.w>cam.x-cw/2/z&&d.y<cam.y+ch/2/z&&d.y+d.h>cam.y-ch/2/z;for(const L of MAP.tiles)if(tv(L))cx.drawImage(L.base,L.x,L.y,L.w,L.h); /* the land between the parks, under them */
+ const tv=d=>d.base&&d.x<cam.x+cw/2/z&&d.x+d.w>cam.x-cw/2/z&&d.y<cam.y+ch/2/z&&d.y+d.h>cam.y-ch/2/z;try{for(const L of MAP.tiles)if(tv(L))cx.drawImage(L.base,L.x,L.y,L.w,L.h); /* the land between the parks, under them */
  for(const L of MAP.layers)if(tv(L))cx.drawImage(L.base,L.x,L.y,L.w,L.h);for(const d of MAP.detail)if(vis(d)) /* only the parks on screen (a phone otherwise had to bring every park's picture back at once after the street view) */cx.drawImage(d.base,d.x,d.y,d.w,d.h);
- drawLive(now);
+ drawLive(now)}catch(e){if(typeof OSB!=="undefined"&&OSB.errs)OSB.errs.push("base: "+e.message);console.error(e)} /* a failed picture still leaves the night tint and the lights to draw, never a daytime map */
  if(MAP.castleImg){const[bx,by,bw,bh]=MAP.castleBox;cx.drawImage(CASTLE_IMG&&CASTLE_IMG.naturalWidth?CASTLE_IMG:MAP.castle,bx,by,bw,bh)} /* the castle again on top, from the original image so it lines up exactly with the one in the background */ // keep rides behind the castle hidden
  // daylight → sunset → night
  cx.globalCompositeOperation='multiply';const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),col=mix(mix([255,255,255],[255,214,170],gf),[60,74,135],nf);

@@ -14,7 +14,17 @@ if(typeof HS14!=='undefined'&&HS14){const A=OSB.a,a=A.audio;a.preload='auto';a.l
 OSB.only=typeof HS14!=='undefined'&&HS14&&/[?&]osborne\b/.test(location.search);
 function osbOnlyHold(){if(!OSB.only)return;OSB.userOn=true;if(OSB.loop0==null)OSB.loop0=performance.now()/1000;document.body.classList.add('osbOnly');
  if(typeof LIVE!=='undefined'&&LIVE.follow&&typeof liveUnfollow==='function')liveUnfollow();if(Math.abs(T-19*3600)>120)seek(19*3600);playing=false;
- if(!OSB.framed&&typeof cam!=='undefined'){OSB.framed=true;const G=osbGeo();if(typeof SV!=='undefined'&&SV.on)setView(false);follow=null;cam.x=cam.tx=G.c[0];cam.y=cam.ty=G.c[1]+5;cam.m=cam.tm=3.3}} /* opens on the map, centred on the lights (owner: "let the export for the osborne lights be the map by default"); the Map / Streets of America switch stays for the street view */
+ const frame=()=>{const G=osbGeo();follow=null;cam.tx=G.c[0];cam.ty=G.c[1]+5;cam.tm=3.3};
+ if(!OSB.framed&&typeof cam!=='undefined'){OSB.framed=true;if(typeof SV!=='undefined'&&SV.on)setView(false);frame();cam.x=cam.tx;cam.y=cam.ty;cam.m=cam.tm}
+ /* it switches between the map and the street view by itself every 20 to 30 seconds (owner, 29 Nov 2026); a tap on Map / Streets of
+    America holds that view for half a minute */
+ const now=performance.now();if(OSB.swAt==null)OSB.swAt=now+25000;
+ if(now>OSB.swAt&&typeof setView==='function'){if(SV.on){setView(false);frame()}else setView(true);OSB.swAt=now+20000+Math.random()*10000}}
+/* full screen: browsers allow it only after a tap or key, so the first one anywhere on the page goes full screen (and starts the sound);
+   the full-screen button stays for coming back to it */
+if(OSB.only){const fs1=()=>{removeEventListener('pointerdown',fs1,true);removeEventListener('keydown',fs1,true);if(typeof toggleFS==='function'&&!document.body.classList.contains('fs'))toggleFS()};
+ addEventListener('pointerdown',fs1,true);addEventListener('keydown',fs1,true);
+ addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#views'))OSB.swAt=performance.now()+30000},true)} /* opens on the map, centred on the lights (owner: "let the export for the osborne lights be the map by default"); the Map / Streets of America switch stays for the street view */
 if(OSB.only){const go=()=>{osbOnlyHold();setInterval(osbOnlyHold,2000)};document.readyState==='complete'?setTimeout(go,1200):addEventListener('load',()=>setTimeout(go,1200))}
 const osbLegacy=()=>typeof HS14!=='undefined'&&HS14&&!!(OSM.lands&&OSM.lands.soa);
 function osbSeason(){if(OSB.userOn)return true;const m=/^\d{4}-(\d{2})-(\d{2})/.exec(dateStr||'');if(!m)return false;const md=+m[1]*100+ +m[2];return md>=1106||md<=104}
@@ -240,15 +250,11 @@ function osbStreet(rdt){if(typeof svLayout==='function'&&(!SV.f||SV.dirty&&!SV.h
   if(s!==null){const ring=((z/9-s*1.6)%1+1)%1;a=(.45+.55*env)*(ring<.22?1:.55)+flash*.35;if(pat===3||pat===0)col=ring<.22?pal[(Math.floor(z/9)+bt)%6]:col}
   const p=P(X,Y,z);if(p[1]<-5)continue;dot(p[0],p[1],Math.max(1,Math.min(2.6,.034*f/z)),col,a*on)}
  /* hanging from the canopy: lit trees (point up, a star on top), a gold geodesic ornament turning slowly, a red sleigh */
- if(on>0){const HANG=[[1.8,13,'#5aff8a','#ffffff'],[-1.6,23,'#ffffff','#cfe0ff'],[2.4,33,'#4aff7a','#e8ffe8'],[-2.2,44,'#ffffff','#5aff8a']];
+ if(on>0){const HANG=[]; /* no hanging trees (owner, 29 Nov 2026: "There should be no hanging trees") */
   for(const[X0,Z0,c1,c2]of HANG){const top=cy(X0)-.4,Hh2=2.6,a=(s!==null?.45+.55*env:.9)*on;for(let j=0;j<=16;j++){const yy=top-j/16*Hh2,rr=j/16*1.05,n=Math.max(1,Math.round(rr*14));for(let k=0;k<n;k++){const an=k/n*6.283+t*.3;
     if(Math.sin(an)<-.3)continue;dz(P(X0+Math.cos(an)*rr,yy,Z0+Math.sin(an)*rr*.5),Z0,s!==null&&(j+k+bt)%5===0?pal[(bt+j)%6]:((j+k)%4?c1:c2),a)}}
    const[sx,sy]=P(X0,top+.25,Z0);glow.push(sx,sy,Math.max(1.5,.12*f/Z0),'#fff6c8',on)}
-  /* the gold ornament: an icosahedron's edges in strings of gold and orange lights */
-  {const X0=2.6,Z0=12,Y0=cy(2.6)-1.7,R0=1.25,ph=(1+Math.sqrt(5))/2,V=[[-1,ph,0],[1,ph,0],[-1,-ph,0],[1,-ph,0],[0,-1,ph],[0,1,ph],[0,-1,-ph],[0,1,-ph],[ph,0,-1],[ph,0,1],[-ph,0,-1],[-ph,0,1]],ro=t*.25,cr=Math.cos(ro),sr=Math.sin(ro),nv=Math.hypot(1,ph);
-   const Vr=V.map(([x,y,z])=>[(x*cr+z*sr)/nv*R0,y/nv*R0,(-x*sr+z*cr)/nv*R0]),a=(s!==null?.5+.5*env:.95)*on;
-   for(let i=0;i<12;i++)for(let k=i+1;k<12;k++){const A=Vr[i],B=Vr[k];if(Math.abs(Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2])-R0*2/nv)>.05)continue;
-    for(let u=0;u<=1.001;u+=.1)dz(P(X0+A[0]+(B[0]-A[0])*u,Y0+A[1]+(B[1]-A[1])*u,Z0+A[2]+(B[2]-A[2])*u),Z0,(i+k)%3?'#ffb43a':'#ffe08a',a)}}
+  /* (the gold geodesic ornament that hung on the right is gone: the owner found it looked wrong in the street view) */
   /* the red sleigh */
   {const X0=-2.6,Z0=19,Y0=cy(-2.6)-1.6,a=(s!==null?.5+.5*env:.9)*on;for(let u=0;u<=1.001;u+=.05){dz(P(X0-1+u*2,Y0,Z0),Z0,'#ff3a3a',a);dz(P(X0-1+u*1.5,Y0+.7,Z0),Z0,'#ff3a3a',a);if(u>.75)dz(P(X0+1+Math.sin((u-.75)*12)*.25,Y0+(u-.75)*3,Z0),Z0,'#ffd24a',a)}
    for(let v=0;v<=1;v+=.15){dz(P(X0-1,Y0+v*.7,Z0),Z0,'#ff3a3a',a);dz(P(X0+.5,Y0+v*.7,Z0),Z0,'#ff3a3a',a)}}}

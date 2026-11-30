@@ -570,7 +570,9 @@ The end goal is a background display: TV mode runs the whole thing unattended on
     little (hy +20%) so the rooftops show. Lights are painted building by building, far to near (`flush`): each building's roof
     displays, then its front over their feet, so nearer buildings hide what stands behind them; the button reads "Streets of America". `?osborne` = the shareable show-only page: that street view at 7 pm, clock held, the
     dance looping with no gap (`OSB.only`, `osbOnlyHold`); opens on the map centred on the lights, controls hidden except the
-    Map / Streets of America switch (`body.osbOnly`).
+    Map / Streets of America switch and the full-screen button (`body.osbOnly`). It switches map/street by itself every 20-30 s
+    (`OSB.swAt`; a tap on the switch holds a view 30 s) and the first tap or key goes full screen. The gold hanging ornament and all the
+    hanging trees were removed from the street view (owner: "There should be no hanging trees").
 - The "Click anywhere for sound" hint is off (owner, 29 Nov 2026); `soundHint` keeps it hidden. Sound still starts on its own where allowed,
   else on the first click or key.
 ## Ideas not done yet

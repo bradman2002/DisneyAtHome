@@ -14,8 +14,13 @@ if(typeof HS14!=='undefined'&&HS14){const A=OSB.a,a=A.audio;a.preload='auto';a.l
 OSB.only=typeof HS14!=='undefined'&&HS14&&/[?&]osborne\b/.test(location.search);
 function osbOnlyHold(){if(!OSB.only)return;OSB.userOn=true;if(OSB.loop0==null)OSB.loop0=performance.now()/1000;document.body.classList.add('osbOnly');
  if(typeof LIVE!=='undefined'&&LIVE.follow&&typeof liveUnfollow==='function')liveUnfollow();if(Math.abs(T-19*3600)>120)T=19*3600;playing=false;
- const frame=()=>{const G=osbGeo();follow=null;cam.tx=G.c[0];cam.ty=G.c[1]+5;cam.tm=3.3};
+ /* framed to fit every light on any screen (owner: on a phone the fixed zoom cut some of the lights off), with room at the top for the
+    Map / Streets of America switch; framed again when the screen changes size (turning the phone, Safari's bars) */
+ const frame=()=>{const G=osbGeo();if(!OSB.lb){const b=[1e9,1e9,-1e9,-1e9];for(const p of G.B){b[0]=Math.min(b[0],p[0]);b[1]=Math.min(b[1],p[1]);b[2]=Math.max(b[2],p[0]);b[3]=Math.max(b[3],p[1])}OSB.lb=b}
+  const b=OSB.lb,pad=10,top=54,z=Math.min(cw/(b[2]-b[0]+pad*2),(ch-top)/(b[3]-b[1]+pad*2));follow=null;cam.tm=Math.max(1.2,Math.min(4.2,z/baseZ()));
+  const zz=baseZ()*cam.tm;cam.tx=(b[0]+b[2])/2;cam.ty=(b[1]+b[3])/2-top/2/zz;OSB.fitW=cw;OSB.fitH=ch};
  if(!OSB.framed&&typeof cam!=='undefined'){OSB.framed=true;if(typeof SV!=='undefined'&&SV.on)setView(false);frame();cam.x=cam.tx;cam.y=cam.ty;cam.m=cam.tm}
+ else if(OSB.framed&&(OSB.fitW!==cw||OSB.fitH!==ch)){frame();if(SV.on){cam.x=cam.tx;cam.y=cam.ty;cam.m=cam.tm}}
  /* it switches between the map and the street view by itself every 20 to 30 seconds (owner, 29 Nov 2026); a tap on Map / Streets of
     America holds that view for half a minute */
  const now=performance.now();if(OSB.swAt==null)OSB.swAt=now+25000;

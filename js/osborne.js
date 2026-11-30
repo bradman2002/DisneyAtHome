@@ -133,9 +133,9 @@ function osbHoldFrame(){if(!OSB.only)return;if(!OSB.fading){const f_=document.ge
 /* ?osborne: start the music the moment the browser allows it. A browser that allows autoplay for the site plays it on load; one that
    blocks it is asked again every 2 s (not every frame), and the first tap or key press starts it inside the gesture, which every browser allows */
 function osbTry(a,st){const now=performance.now();if(OSB.trying||now<(OSB.tryAt||0))return;OSB.trying=true;a.currentTime=Math.max(0,st);
- const p=a.play();const done=ok=>{OSB.trying=false;if(!ok)OSB.tryAt=performance.now()+2000};if(p&&p.then)p.then(()=>done(true),()=>done(false));else done(true)}
+ const p=a.play();const done=ok=>{OSB.trying=false;if(!ok)OSB.tryAt=performance.now()+2000;if(typeof soundHint==='function')soundHint()};if(p&&p.then)p.then(()=>done(true),()=>done(false));else done(true)}
 if(OSB.only){const go=()=>{const a=OSB.a&&OSB.a.audio;if(!a||!a.paused||!OSB.a.ready)return;const st=typeof CHOREO_OSB!=='undefined'?osbClock():null;
-  if(st!==null&&st<a.duration-.5){a.currentTime=Math.max(0,st);a.play().catch(()=>{})}};
+  if(st!==null&&st<a.duration-.5){a.currentTime=Math.max(0,st);a.play().then(()=>{if(typeof soundHint==='function')soundHint()},()=>{})}};
  for(const e of['pointerdown','touchend','keydown','click'])addEventListener(e,go,true)}
 function osbSync(){osbHoldFrame();const A=OSB.a,a=A.audio,st=typeof CHOREO_OSB!=='undefined'&&osbLegacy()?osbClock():null,near=osbNear(),want=st!==null&&A.ready&&(playing||OSB.only)&&speed===1&&!FF&&near>.02&&st<a.duration-.5;
  if(!want){if(!a.paused)a.pause();return}setVol(a,(AU.mute?0:AU.v.master)*near);

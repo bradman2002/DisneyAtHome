@@ -184,7 +184,8 @@ async function loadAudioFiles(files){const st=t=>{const e=$('#afStat');if(e)e.te
    you use a lot, and the TV launchers allow it outright); otherwise it starts on your first click, tap or key press
    anywhere, with a small reminder on screen until then. */
 function soundRunning(){return AU.ctx&&AU.ctx.state==='running'}
-function soundHint(){const h=$('#sndHint');if(h)h.hidden=true} /* the "Click anywhere for sound" hint is off (owner, 29 Nov 2026: "can we get rid of the tap to load audio"); sound still starts by itself where the browser allows it, else on the first click or key */
+function soundHint(){const h=$('#sndHint');if(!h)return;const om=typeof OSB!=='undefined'&&OSB.only&&OSB.a&&!OSB.a.audio.paused; /* ?osborne: the music playing counts as sound on */
+ h.hidden=AU.mute||soundRunning()||om} /* "Tap anywhere for sound" until sound is on (back on, owner 30 Nov 2026: "add the tap for audio pop up back") */
 function soundKick(){unlockRide();if(!AU.ctx){auInit();return}AU.ctx.resume().then(soundHint);for(const k in AM.el){const a=AM.el[k];if(a&&a.volume>.004&&a.paused)a.play().catch(()=>{})}}
 function soundAuto(){auInit();setTimeout(soundHint,1500);
  const once=()=>{soundKick();if(soundRunning()||AU.ctx)setTimeout(()=>{if(soundRunning()){for(const e of['pointerdown','keydown','touchend'])removeEventListener(e,once,true)}soundHint()},300)};

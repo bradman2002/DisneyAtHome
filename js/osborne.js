@@ -19,7 +19,15 @@ function osbOnlyHold(){if(!OSB.only)return;OSB.userOn=true;if(OSB.loop0==null)OS
  /* it switches between the map and the street view by itself every 20 to 30 seconds (owner, 29 Nov 2026); a tap on Map / Streets of
     America holds that view for half a minute */
  const now=performance.now();if(OSB.swAt==null)OSB.swAt=now+25000;
- if(now>OSB.swAt&&!OSB.fading)osbAutoSwitch()}
+ if(now>OSB.swAt&&!OSB.fading)osbAutoSwitch();
+ /* in the street view the map's sharp pictures aren't used: let them go (about 70 MB), so a phone doesn't run short of graphics memory
+    there (owner's phone: the street picture broke up 15 s before the switch); back on the map they are painted again, one at a time */
+ if(typeof SV!=='undefined'&&SV.on&&typeof dropDetail==='function'){let n=0;for(const d of[...MAP.detail])if(d.base){dropDetail(d);n++}
+  for(const d of MAP.tiles||[])if(d.base){for(const k of['base','glow'])if(d[k]){d[k].width=d[k].height=0;d[k]=null}n++}if(n)OSB.freed=(OSB.freed||0)+n}}
+/* if iOS takes the canvas away (short of memory), say so in the &debug read-out */
+if(OSB.only){{const c=document.getElementById('cv');if(c){
+  c.addEventListener('contextlost',()=>OSB.errs.push('canvas lost '+(SV&&SV.on?'(street)':'(map)')));c.addEventListener('contextrestored',()=>OSB.errs.push('canvas back'))}}
+ addEventListener('pagehide',()=>{try{sessionStorage.removeItem('osbSw')}catch(e){}})} /* a normal reload or leaving is not a crash */
 /* The automatic switch does just what a tap on Map / Streets of America does (owner: the manual switch always worked, the automatic one
    broke on phones), under a short fade through black. Going back to the map the canvas is made afresh, as when Safari's bars move after
    a tap. (No warm-up of every map picture any more: pulling them all back at once is what a phone could not take.) If the page is reloaded
@@ -131,7 +139,7 @@ if(OSB.only)addEventListener('error',e=>{OSB.errs.push((e.message||'error')+' @'
 function osbHoldFrame(){if(!OSB.only)return;if(!OSB.fading){const f_=document.getElementById('osbFade');if(f_&&f_.style.opacity!=='0')f_.style.opacity='0'}if(!OSB.noSeek){OSB.noSeek=true;seek=function(){};seekLater=function(){}} /* nothing may jump the clock here */if(T!==68400)T=68400;playing=false;if(speed!==1)speed=1;if(typeof TV!=='undefined'&&TV.on&&typeof tvStop==='function')tvStop();
  if(OSB.dbg){let el=document.getElementById('osbDbg');if(!el){el=document.createElement('pre');el.id='osbDbg';el.style.cssText='position:fixed;left:6px;bottom:6px;z-index:99;margin:0;padding:6px 8px;background:rgba(0,0,0,.7);color:#9f9;font:11px/1.35 ui-monospace,monospace;pointer-events:none;max-width:94vw;white-space:pre-wrap';document.body.appendChild(el)}
   const now=performance.now();OSB.fc=(OSB.fc||0)+1;if(!OSB.fa||now-OSB.fa>1000){OSB.fps=OSB.fc;OSB.fc=0;OSB.fa=now}
-  el.textContent=`T ${fmt(T)}  nf ${nf.toFixed(2)}  ${SV.on?'street':'map'}  fps ${OSB.fps||0}\nplaying ${playing} speed ${speed} live ${typeof LIVE!=='undefined'&&LIVE.follow} bg ${!!BGSEEK}\ncam ${cam.x|0},${cam.y|0} z${cam.m.toFixed(2)}  ${cw}x${ch}@${dpr}  next ${OSB.swAt===Infinity?"off (recovered)":OSB.swAt?Math.round((OSB.swAt-now)/1000)+"s":"-"}\n${OSB.errs.join('\n')}`}}
+  el.textContent=`T ${fmt(T)}  nf ${nf.toFixed(2)}  ${SV.on?'street':'map'}  fps ${OSB.fps||0}\nplaying ${playing} speed ${speed} live ${typeof LIVE!=='undefined'&&LIVE.follow} bg ${!!BGSEEK}\ncam ${cam.x|0},${cam.y|0} z${cam.m.toFixed(2)}  ${cw}x${ch}@${dpr}  next ${OSB.swAt===Infinity?"off (recovered)":OSB.swAt?Math.round((OSB.swAt-now)/1000)+"s":"-"}  freed ${OSB.freed||0}\n${OSB.errs.join('\n')}`}}
 /* ?osborne: start the music the moment the browser allows it. A browser that allows autoplay for the site plays it on load; one that
    blocks it is asked again every 2 s (not every frame), and the first tap or key press starts it inside the gesture, which every browser allows */
 function osbTry(a,st){const now=performance.now();if(OSB.trying||now<(OSB.tryAt||0))return;OSB.trying=true;a.currentTime=Math.max(0,st);

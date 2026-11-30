@@ -245,7 +245,7 @@ function osbStreet(rdt){if(typeof svLayout==='function'&&(!SV.f||SV.dirty&&!SV.h
   for(let z=zA+.3;z<zB-.3;z+=.9){poly([P(X,3.4,z),P(X,3.4,z+.45),P(X-b.side*1.2,2.8,z+.45),P(X-b.side*1.2,2.8,z)],shadeC('#ffffff'))}
   if(b.sign){const a=P(X,4.2,zA+1),e=P(X,4.2,zB-1),fs=Math.max(5,Math.min(26,f/((zA+zB)/2)*.75));c.save();c.fillStyle=shadeC(b.trim);poly(q(zA+1,zB-1,3.7,4.7),shadeC(b.side<0?'#2a2a32':'#f3ead3'));c.fillStyle=b.side<0?'#f3e2b0':'#3a2a2a';
    c.save();c.textAlign='center';c.textBaseline='middle';const n_=b.sign.length,za_=zA+1.2,L_=(zB-1.2)-za_;for(let i=0;i<n_;i++){const z1_=za_+(b.side>0?n_-1-i:i)*L_/n_,z2_=z1_+L_/n_,p1=P(X,4.2,z1_),p2=P(X,4.2,z2_),zc=(z1_+z2_)/2,pc=P(X,4.2,zc),fz=Math.max(3,f/zc*.7);
-    c.font=`700 ${fz}px Georgia,serif`;const mw=c.measureText(b.sign[i]).width||1,sx=Math.min(1.3,Math.abs(p2[0]-p1[0])/mw*.95);if(sx<.08)continue;c.setTransform(dpr,0,0,dpr,0,0);c.translate(pc[0],pc[1]);c.scale(sx,1);c.fillText(b.sign[i],0,0)}c.restore()}
+    c.font=`700 ${fz}px Georgia,serif`;const mw=c.measureText(b.sign[i]).width||1,sx=Math.min(1.3,Math.abs(p2[0]-p1[0])/mw*.95);if(sx<.08)continue;c.setTransform(dpr,0,0,dpr,0,0);c.translate(pc[0],pc[1]);c.scale(sx,1);c.fillText(b.sign[i],0,0)}c.restore();c.restore()} /* both saves undone: one was left behind every frame, and Safari stops saving at ~16,000, which broke the picture after ~30 s on iPhones */
   if(b.marquee){poly(q(zA+1.5,zB-1.5,4.8,6.6),shadeC('#7a1f2a'));for(let z=zA+1.8;z<zB-1.6;z+=.5)dot(...P(X,6.6,z),1.4,'#ffe9a0',nf>.3?(on>0?.4:.9):.35)}
   /* windows: tall sashes with frames; San Francisco's bays stand out from the wall */
   const nw=Math.max(2,Math.round((zB-zA)/2.6)),ww=(zB-zA)/nw;

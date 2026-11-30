@@ -68,7 +68,7 @@
 <script>var RESORT='wdw';try{if(new URLSearchParams(location.search).get('resort')==='dl')location.replace('disneyland.html')}catch(e){}</script>
 <!-- Legacy Hollywood Studios (the park as it was in December 2014, with the Osborne Lights): ?legacy or ?today in the address for this
      visit, otherwise the switch in Sound & settings (remembered). It swaps in a map file with 2014's park; Walt Disney World only. -->
-<script>var HS14=false;try{var q_=location.search;HS14=RESORT==='wdw'&&(/[?&]legacy\b/.test(q_)||!/[?&]today\b/.test(q_)&&localStorage.getItem('mk-hs2014')==='1')}catch(e){}</script>
+<script>var HS14=false;try{var q_=location.search;HS14=RESORT==='wdw'&&(/[?&](legacy|osborne)\b/.test(q_)||!/[?&]today\b/.test(q_)&&localStorage.getItem('mk-hs2014')==='1')}catch(e){}</script>
 <!-- The scripts, in dependency order (classic scripts sharing globals). They are added only after the loading screen has been
      drawn: plain <script src> tags here would hold back the page's first picture until every one of them had run. -->
 <script>/* Sound only while the app is on screen. Every sound player the site makes is remembered here (Audio is wrapped before

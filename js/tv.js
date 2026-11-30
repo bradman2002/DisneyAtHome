@@ -76,6 +76,7 @@ function tvNext(){const key=tvEvent();TV.alt=key===TV.key?TV.alt+1:0;TV.key=key;
  else if(key==='fire'&&DL)s=TV.alt%2?{k:'map',n:fwName()+' · Sleeping Beauty Castle',x:P_.castle[0],y:P_.castle[1]-30,m:1.8,dur:45,layer:'wait'}:{k:'map',n:fwName(),x:P_.castle[0],y:P_.castle[1]+60,m:1.2,dur:50,layer:'wait'}; /* no street view at Disneyland: two map shots */
   else if(key==='fire')s=TV.alt%2?{k:'map',n:'Fireworks over the castle',x:P_.castle[0],y:P_.castle[1]-40,m:1.45,dur:45,layer:'wait'}:{k:'street',n:EV.find(e=>e.id==='fire').n.replace(' (fireworks)',''),dur:75};
  else if(key==='bird'){const G=birdGeo();s=TV.alt%2?{k:'map',n:'Feathered Friends in Flight! · Caravan Stage',x:G.S[0]+G.u[0]*8,y:G.S[1]+G.u[1]*8,m:3,dur:40,layer:'shows'}:{k:'map',n:'Feathered Friends in Flight! · Animal Kingdom',x:G.S[0]+G.u[0]*6,y:G.S[1]+G.u[1]*6,m:4.4,dur:45,layer:'shows'}}
+ else if(key==='osb'&&TV.alt%3===1)s={k:'street',n:'The Osborne Family Spectacle of Dancing Lights',dur:60};
  else if(key==='osb'){const G=osbGeo();s=TV.alt%2?{k:'map',n:'Osborne Family Spectacle of Dancing Lights · Streets of America',x:G.c[0],y:G.c[1],m:3.4,dur:45,layer:'shows',drift:1}:{k:'map',n:'The Osborne Family Spectacle of Dancing Lights',x:G.c[0],y:G.c[1]+10,m:2.3,dur:45,layer:'shows'}}
  else if(key==='geyser')s={k:'map',n:'Fire Rock Geyser · Wilderness Lodge',x:P_.geyser[0]+4,y:P_.geyser[1]-14,m:3.6,dur:150,layer:'transport'};
  else if(key==='welcome')s={k:'map',n:'Let the Magic Begin',x:P_.stage[0],y:P_.stage[1]+18,m:3.3,dur:70,layer:'shows'};
@@ -153,6 +154,7 @@ const OTHER=DL?{name:'Walt Disney World',page:'index.html',tz:'America/New_York'
   shows:/fantasmic|believe|world of color|christmas fantasy parade|wondrous journeys|paint the night|better together|magic happens|main street electrical/i};
 Object.assign(OTHER,{live:{},sched:{},at:0,schedAt:0,busy:false});
 TV.roam=!/[?&]stay\b/.test(location.search);try{if(localStorage.getItem('mk-tvroam')==='0')TV.roam=false}catch(e){}
+if(HS14){TV.park='hs';TV.roam=false} /* legacy 2014: TV mode stays in Hollywood Studios (the saved choice is kept for today's park) and never moves over to Disneyland */
 function tvSetRoam(on){TV.roam=on;try{localStorage.setItem('mk-tvroam',on?'1':'0')}catch(e){}}
 /* is any of these schedules open at time ms (with the margins TV mode uses), and when does it next open / close */
 function schedOpen(scheds,ms){let open=false,until=0,next=Infinity;
@@ -195,5 +197,5 @@ $('#tvBtn').onclick=()=>TV.on?tvStop():tvStart();
 for(const ev of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(ev,()=>{if(TV.on&&!fsActive())tvStop()}); // leaving full screen leaves TV mode
 /* On the GitHub Pages copy (*.github.io) the page opens in TV mode by itself, for watching on a TV (owner, 26 Nov 2026: "Make a change to
    where the default github pages page is tv mode"); add ?map to the address to open the plain map there instead. */
-const TV_AUTO=/[?&]tv\b/.test(location.search)||/\.github\.io$/i.test(location.hostname)&&!/[?&]map\b/.test(location.search);
+const TV_AUTO=/[?&]tv\b/.test(location.search)||/\.github\.io$/i.test(location.hostname)&&!/[?&](map|osborne)\b/.test(location.search); /* ?osborne: the lights' own page, not TV mode */
 if(TV_AUTO){const go=()=>setTimeout(tvStart,1500);document.readyState==='complete'?go():addEventListener('load',go)} /* ?tv in the address starts it by itself (the scripts are added after the loading screen, often after the page's load event has already fired) */

@@ -1,8 +1,10 @@
 /* ===== RENDER: aerial map (default) or the Main Street view ===== */
 const cv=$('#cv'),cx=cv.getContext('2d');let cw=1,ch=1,dpr=1;
 const cam={x:P_.hub[0],y:P_.hub[1]-30,m:1.7,tx:P_.hub[0],ty:P_.hub[1]-30,tm:1.7};
+/* legacy 2014 is Hollywood Studios only for now (owner, 29 Nov 2026: "With legacy mode I want it to be just hollywood studios for now"): the map opens on it */
+if(HS14&&P_.hs){cam.x=cam.tx=P_.hs[0];cam.y=cam.ty=P_.hs[1];cam.m=cam.tm=1.9}
 const SHIRT=['#ff6b6b','#ffd166','#4ecdc4','#6a9cff','#f78fe0','#ffffff'];
-const VIEW={fwWaits:false,layer:'wait',lands:new Set(Object.keys(LANDS)),hideClosed:false,guests:true,labels:true};
+const VIEW={fwWaits:false,layer:'wait',lands:new Set(Object.keys(LANDS).filter(k=>!HS14||parkOf(k)===2)), /* legacy: only Hollywood Studios' lands in the list and on the map pins */hideClosed:false,guests:true,labels:true};
 let BUB=[]; // callouts drawn this frame (screen-space hit boxes)
 const GB=[[],[],[],[],[],[]]; // this frame's guest dots, by shirt colour
 // the Crowds layer: a soft glow wherever people are gathered, green where it is easy going through to red where it is packed
@@ -67,7 +69,7 @@ function frame(rdt){
  if(catchCover()){BUB=[];return} /* covered: nothing to draw */
  paradeSync();pageantSync();if(typeof osbSync==='function')osbSync();welcomeSync();anthemSync();kissSync();lumSync();fmSync();if(DL){wocSync();clSync()}tolSync();if(typeof birdSync==='function')birdSync();
  if(typeof RIDE!=='undefined'&&RIDE.on){rideFrame(rdt);BUB=[];return} /* riding in a monorail's front cab (ride.js) */
- if(SV.on){drawStreet(rdt);BUB=[];return}
+ if(SV.on){if(HS14&&typeof osbStreet==='function')osbStreet(rdt);else drawStreet(rdt);BUB=[];return} /* legacy 2014: Streets of America instead of Main Street */
  {const k=typeof TV!=='undefined'&&TV.on?.035:.18;cam.x+=(cam.tx-cam.x)*k;cam.y+=(cam.ty-cam.y)*k;cam.m+=(cam.tm-cam.m)*k; /* TV mode glides between shots */
   if(Math.abs(cam.tm-cam.m)<cam.m*.0015)cam.m=cam.tm;if(Math.abs(cam.tx-cam.x)<.04)cam.x=cam.tx;if(Math.abs(cam.ty-cam.y)<.04)cam.y=cam.ty} /* then settle exactly, rather than creeping closer by ever-smaller amounts (which kept the picture shimmering) */
  if(follow){const o=vehPos(follow);if(o){cam.tx=o[0];cam.ty=o[1]}}clampCam();

@@ -122,7 +122,7 @@ function parkAreaTargets(){const t={};for(const k in AREA)t[k]=0;
    if(L){if(ptIn(cam.x,cam.y,L))w=1;else{let m=1e9;for(let i=0;i<L.length;i++){const a=L[i],b=L[(i+1)%L.length],dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy||1,u=Math.max(0,Math.min(1,((cam.x-a[0])*dx+(cam.y-a[1])*dy)/l2));m=Math.min(m,Math.hypot(cam.x-a[0]-dx*u,cam.y-a[1]-dy*u))}w=Math.max(0,1-m/45)}}
    t.cl=z*w;t.dca=z*(1-w)}return t} /* over California Adventure: its one loop, on its own hours; Cars Land plays its own songs, fading in at its edge */
  if(T<OPEN*3600-1800||T>CLOSE*3600+900)return t;
- if(SV.on){t.ms=1;return t}
+ if(SV.on){if(typeof HS14!=='undefined'&&HS14){if(!AM.bad.hs)t.hs=.5}else t.ms=1;return t} /* legacy 2014's street view is Streets of America */
  if(typeof EPCOT!=='undefined'&&EPCOT&&cam.x>EPR[0]-250&&cam.x<EPR[2]+250&&cam.y>EPR[1]-250&&cam.y<EPR[3]+250){t.ep=Math.max(0,Math.min(1,(cam.m-.3)/.45));return t} /* over EPCOT: its one loop, fading as you zoom out */
  if(typeof HSR!=='undefined'&&HSR&&cam.x>HSR[0]-250&&cam.x<HSR[2]+250&&cam.y>HSR[1]-250&&cam.y<HSR[3]+250){const z=Math.max(0,Math.min(1,(cam.m-.3)/.45)),g=HS14?0:Math.max(0,Math.min(1,1-(Math.hypot(cam.x-5070,cam.y-7875)-70)/60)); /* no Galaxy's Edge in legacy 2014 */t.gx=z*g;t.hs=z*(1-g);return t} /* over Hollywood Studios: one loop for the whole park, except Galaxy's Edge (around Oga's Cantina), which plays its own */
  /* nearness of each land's centre to the middle of the screen; the nearest dominates, and everything fades as you zoom out */

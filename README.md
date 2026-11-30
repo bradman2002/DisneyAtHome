@@ -108,6 +108,8 @@ To put it on a TV:
   sound and true full screen after one click or button press on the page.
 - Apple TV: double-click **Start Stream Server.command**, stream to it from OBS, and watch in the VLC app on the Apple
   TV, music included. Setup: `tools/stream/README.md`, "Watching on Apple TV from a Mac".
+- `?osborne` opens only the Osborne Family Spectacle of Dancing Lights (legacy 2014 Hollywood Studios): the Streets of America street
+  view at night with the show on repeat. Tap once for sound.
 - The GitHub Pages copy (`….github.io/DisneyAtHome/`) opens in TV mode by itself, with no `?tv` needed. Add `?map` to
   the address there for the plain map.
 

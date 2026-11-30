@@ -95,7 +95,8 @@ body.tv #time,body.tv #views,body.tv #fsBar .fsOnly{display:none}body.tv #osmc{t
 #fsBar button{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.95);color:var(--tx);box-shadow:var(--sh);display:grid;place-items:center}#fsBar svg{width:20px;height:20px}
 #fsBar .exit,#fsBar .fsOnly{display:none}
 body.fs #fsBar .exit,body.fs #fsBar .fsOnly{display:grid}body.fs #fsBar .enter{display:none}
-body.fs #bar,body.fs #nav{display:none}body.fs #app{grid-template-rows:1fr}
+body.fs #bar,body.fs #nav{display:none}
+body.osbOnly #bar,body.osbOnly #nav,body.osbOnly #time,body.osbOnly #views,body.osbOnly #fsBar,body.osbOnly #osmc{display:none}body.osbOnly #app{grid-template-rows:1fr} /* ?osborne: just the lights */body.fs #app{grid-template-rows:1fr}
 body.fs #stage{padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
 body.fs #time,body.fs #fsBar,body.fs #views,body.fs #osmc{transition:opacity .5s}
 body.fs.idle #time,body.fs.idle #fsBar,body.fs.idle #views{opacity:0;pointer-events:none}body.fs.idle #cv{cursor:none}

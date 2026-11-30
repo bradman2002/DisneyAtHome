@@ -66,6 +66,9 @@
 <!-- Walt Disney World. The Disneyland Resort is its own page, disneyland.html, made from this one by tools/make_disneyland_page.py
      (run it after changing this file). An old ?resort=dl link is sent there. -->
 <script>var RESORT='wdw';try{if(new URLSearchParams(location.search).get('resort')==='dl')location.replace('disneyland.html')}catch(e){}</script>
+<!-- Legacy Hollywood Studios (the park as it was in December 2014, with the Osborne Lights): ?legacy or ?today in the address for this
+     visit, otherwise the switch in Sound & settings (remembered). It swaps in a map file with 2014's park; Walt Disney World only. -->
+<script>var HS14=false;try{var q_=location.search;HS14=RESORT==='wdw'&&(/[?&]legacy\b/.test(q_)||!/[?&]today\b/.test(q_)&&localStorage.getItem('mk-hs2014')==='1')}catch(e){}</script>
 <!-- The scripts, in dependency order (classic scripts sharing globals). They are added only after the loading screen has been
      drawn: plain <script src> tags here would hold back the page's first picture until every one of them had run. -->
 <script>/* Sound only while the app is on screen. Every sound player the site makes is remembered here (Audio is wrapped before
@@ -93,6 +96,7 @@
  'js/pageant.js',
  'js/luminous.js',
  'js/treeoflife.js','js/birdshow.js',
+ 'js/choreo-osborne.js','js/osborne.js',
  'js/ride.js',
  'js/choreo-fantasmic.js',
  'js/fantasmic.js',
@@ -102,6 +106,7 @@
  'js/render.js',
  'js/ui.js',
  'js/tv.js'];
+if(window.HS14)BOOT_JS[0]=BOOT_JS[0].replace(/\.js$/,'-hs2014.js');
 (function(){var go=false;function start(){if(go)return;go=true;try{performance.mark('dah-scripts')}catch(e){}for(var i=0;i<BOOT_JS.length;i++){if(!BOOT_JS[i])continue;var e=document.createElement('script');e.src=BOOT_JS[i];e.async=false;document.body.appendChild(e)}}
  requestAnimationFrame(function(){setTimeout(start,0)});setTimeout(start,150)})(); /* async=false keeps them running in order; the timer starts them in a hidden tab, which draws nothing */</script>
 </body>

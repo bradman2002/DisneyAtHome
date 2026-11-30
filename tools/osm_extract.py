@@ -24,6 +24,13 @@ SRCS=['map.osm']+(['epcot.osm'] if os.path.exists('epcot.osm') else [])+(['gap.o
   # today's construction site and the theatre's new name (SKIP_WAYS) are left out
   # gap.osm: everything between (bbox 28.3645,-81.5905,28.4240,-81.5450)
 OUT='js/park-osm.js'
+# HS2014=1 python3 tools/osm_extract.py  makes js/park-osm-hs2014.js: the same map with Hollywood Studios as it was in December 2014
+# (legacy mode: Streets of America, the Sorcerer's Hat, the Great Movie Ride; no Toy Story Land or Galaxy's Edge). hs2014.osm is
+# OpenStreetMap history at 2014-12-15 from Overpass (bbox 28.3495,-81.5690,28.3645,-81.5525). Inside the park (the 2014 outline and
+# today's, which takes in Galaxy's Edge) only its ways and tagged nodes are used; everywhere else the map is today's.
+HS2014=os.environ.get('HS2014')=='1' and os.path.exists('hs2014.osm') and 'hs.osm' in SRCS
+if HS2014:
+    SRCS=['hs2014.osm']+SRCS; OUT='js/park-osm-hs2014.js'  # (muppets.osm stays only so its restaurants can serve as fallback spots)
 # The projection is pinned to a fixed corner (not the file's bounds), so coordinates stay put when the data is refreshed.
 # OX/OY place that corner on the canvas: the park sits in the north, the lagoon and resorts to the south, west and east.
 S=1.02; OX=470; OY=62; W=3090; H=2290
@@ -34,21 +41,77 @@ def proj(lon,lat): return (OX+(lon-minlon)*cl*111320*S, OY+(maxlat-lat)*111320*S
 ND={}; NT={}; WAYS={}; RELS=[]; seen_rel=set()
 tags=lambda e:{x.get('k'):x.get('v') for x in e.findall('tag')}
 roots=[ET.parse(f).getroot() for f in SRCS]
+OLDN=set();OLDW=set();NEWW={};NEWR={}  # HS2014: the nodes and ways that came from hs2014.osm, and today's copies of the ones it shares
 for r in roots:
+    old=HS2014 and r is roots[0]
     for n in r.findall('node'):
         if n.get('id') in ND: continue
         ND[n.get('id')]=proj(float(n.get('lon')),float(n.get('lat')))
+        if old: OLDN.add(n.get('id'))
         t={x.get('k'):x.get('v') for x in n.findall('tag')}
         if t: NT[n.get('id')]=t
 SKIP_WAYS={'1416883582','1576253220'} if 'muppets.osm' in SRCS else set()  # the Monsters, Inc. construction site and "The Glob Theater"
 for r in roots:
     for w in r.findall('way'):
+        if HS2014 and w.get('id') in OLDW and w.get('id') not in NEWW: NEWW[w.get('id')]={'ids':[x.get('ref') for x in w.findall('nd') if x.get('ref') in ND],'t':tags(w)}  # today's copy of a way 2014 had too
         if w.get('id') in WAYS or w.get('id') in SKIP_WAYS: continue  # the first file's copy wins, so newer overlapping downloads don't reshape what is already mapped
         WAYS[w.get('id')]={'ids':[x.get('ref') for x in w.findall('nd') if x.get('ref') in ND],'t':tags(w)}
+        if HS2014 and r is roots[0]: OLDW.add(w.get('id'))
     for rl in r.findall('relation'):
-        if rl.get('id') in seen_rel: continue
-        seen_rel.add(rl.get('id'));RELS.append({'t':tags(rl),'m':[(m.get('type'),m.get('ref'),m.get('role')) for m in rl.findall('member')]})
+        if rl.get('id') in seen_rel:
+            if HS2014 and rl.get('id') not in NEWR: NEWR[rl.get('id')]={'id':rl.get('id'),'t':tags(rl),'m':[(m.get('type'),m.get('ref'),m.get('role')) for m in rl.findall('member')]}
+            continue
+        seen_rel.add(rl.get('id'));RELS.append({'id':rl.get('id'),'t':tags(rl),'m':[(m.get('type'),m.get('ref'),m.get('role')) for m in rl.findall('member')]})
 pts=lambda ids:[ND[i] for i in ids]
+if HS2014:
+    def _inpoly(pt,poly):
+        x,y=pt;c=False;n=len(poly)
+        for i in range(n):
+            x1,y1=poly[i];x2,y2=poly[(i+1)%n]
+            if (y1>y)!=(y2>y) and x<(x2-x1)*(y-y1)/(y2-y1)+x1: c=not c
+        return c
+    ZONE=[pts(w['ids']) for w in WAYS.values() if w['t'].get('tourism')=='theme_park' and 'hollywood studios' in w['t'].get('name','').lower() and len(w['ids'])>3]
+    for rl in RELS:
+        if rl['t'].get('tourism')=='theme_park' and 'hollywood studios' in rl['t'].get('name','').lower():
+            for wid in [ref for ty,ref,role in rl['m'] if ty=='way' and role in('outer','')]:
+                if wid in WAYS: ZONE.append(pts(WAYS[wid]['ids']))
+    # two places are kept as they are today: the Fantasmic! amphitheatre (unchanged since 1998, and the show needs its stage building)
+    # and the entrance plaza with the ticket booths (the gate the guests come in by)
+    CURW={**WAYS,**NEWW};CURR=[NEWR.get(rl['id'],rl) for rl in RELS]
+    KEEPZ=[]
+    for nm,g in (('Hollywood Hills Amphitheater',0),('Fantasmic',40)):
+        for w in CURW.values():
+            if w['t'].get('name')==nm and len(w['ids'])>3:
+                P=pts(w['ids']);x0=min(q[0] for q in P)-g;x1=max(q[0] for q in P)+g;y0=min(q[1] for q in P)-g;y1=max(q[1] for q in P)+g
+                KEEPZ.append(P if not g else [(x0,y0),(x1,y0),(x1,y1),(x0,y1)])
+    for rl in CURR:
+        if rl['t'].get('name')=='Hollywood Studios Ticket Booths':
+            P=[q for ty,ref,role in rl['m'] if ty=='way' and ref in CURW for q in pts(CURW[ref]['ids'])]
+            if P:
+                x0=min(q[0] for q in P)-30;x1=max(q[0] for q in P)+30;y0=min(q[1] for q in P)-30;y1=max(q[1] for q in P)+30
+                KEEPZ.append([(x0,y0),(x1,y0),(x1,y1),(x0,y1)])
+    inzone=lambda q:any(_inpoly(q,z) for z in ZONE) and not any(_inpoly(q,z) for z in KEEPZ)
+    mid=lambda ids:(sum(ND[i][0] for i in ids)/len(ids),sum(ND[i][1] for i in ids)/len(ids))
+    for wid,w in NEWW.items():  # in the kept places, today's copies replace 2014's
+        if w['ids'] and any(_inpoly(mid(w['ids']),z) for z in KEEPZ): WAYS[wid]=w;OLDW.discard(wid)
+    for i,rl in enumerate(RELS):
+        if rl['id'] in NEWR and any(ty=='way' and ref in WAYS and WAYS[ref]['ids'] and any(_inpoly(mid(WAYS[ref]['ids']),z) for z in KEEPZ) for ty,ref,role in NEWR[rl['id']]['m']): RELS[i]=NEWR[rl['id']]
+    mid=lambda ids:(sum(ND[i][0] for i in ids)/len(ids),sum(ND[i][1] for i in ids)/len(ids))
+    KEEPL={'Hollywood Boulevard','Echo Lake','Animation Courtyard','Sunset Boulevard'}  # these areas' outlines are today's (they were the same then)
+    _drop=[wid for wid,w in WAYS.items() if w['ids'] and (wid in OLDW)!=inzone(mid(w['ids'])) and not (w['t'].get('tourism')=='theme_park' and wid in OLDW) and not (w['t'].get('place')=='locality' and w['t'].get('name') in KEEPL)]
+    # today's named buildings that stood in 2014 too (restaurants and shops OpenStreetMap hadn't named yet then): kept as fallback spots
+    FALL={}
+    for wid in _drop:
+        w=WAYS[wid];nm=w['t'].get('name')
+        if nm and len(w['ids'])>3 and w['ids'][0]==w['ids'][-1] and nm not in FALL: FALL[nm]=pts(w['ids'])
+    for wid in _drop: del WAYS[wid]
+    for w in WAYS.values():
+        if 'name' in w['t']: w['t']['name']=w['t']['name'].strip()  # 2014 has 'Theater of the Stars ' with a space
+    for nid in [n for n in NT if (n in OLDN)!=inzone(ND[n])]:
+        nm=NT[nid].get('name')
+        if nm and nm not in FALL and nid not in OLDN: FALL[nm]=[ND[nid]]
+        del NT[nid]
+    print('HS2014: park zones',len(ZONE),'- ways swapped out',len(_drop))
 R1=lambda p:[round(p[0],1),round(p[1],1)]
 def inside(pt,poly):
     x,y=pt;c=False;n=len(poly)
@@ -382,6 +445,9 @@ def place(name):
         rl=next((x for x in RELS if x['t'].get('name')==name),None)
         rg=rings_from([ref for ty,ref,role in rl['m'] if ty=='way' and role in('outer','')]) if rl else []
         if rg: o=max(rg,key=len);b=(1,centroid(o[:-1] if o[0]==o[-1] else o),o)
+    if not b and HS2014:  # a 2014 building only today's map names (Pizza Planet is today's Pizza Rizzo)
+        o=FALL.get({'Pizza Planet':'Pizza Rizzo'}.get(name,name))
+        if o: b=(1,centroid(o[:-1]) if len(o)>3 else o[0],o)
     if not b: print('  MISSING',name);return None
     return b
 out['nodes']=NODES;out['edges']=EDGES
@@ -436,6 +502,12 @@ HS_ATTR=['The Twilight Zone Tower of Terror','Rock ’n’ Roller Coaster Starri
  'Hyperion Theater','Walt Disney Presents','Mickey Shorts Theater','Disney Junior Dance Party!','The Magic of Disney Animation',"Jim Henson's Muppet*Vision 3-D"]
 HS_VEN=['Pizza Rizzo',"Mama Melrose's Ristorante Italiano","50's Prime Time Cafe",'Hollywood and Vine','The Hollywood Brown Derby','ABC Commissary','Roundup Rodeo BBQ','Sci-Fi Dine-In Theater','Docking Bay 7 Food and Cargo','Ronto Roasters',"Woody's Lunch Box",
  'Backlot Express',"Oga's Cantina","Min and Bill's Dockside Diner","Rosie's All-American Café","Catalina Eddie's","Mickey's of Hollywood",'Tower Hotel Gifts','Dok-Ondar’s Den of Antiquities','Celebrity 5 & 10']
+if HS2014:  # December 2014
+    HS_ATTR=['The Twilight Zone Tower of Terror',"Rock 'n' Roller Coaster Starring Aerosmith",'The Great Movie Ride','Star Tours: The Adventures Continue','Toy Story Midway Mania!',
+     'Indiana Jones Epic Stunt Spectacular!','Theater of the Stars','Voyage Of The Little Mermaid','Lights! Motors! Action! Extreme Stunt Show',"Walt Disney: One Man's Dream",
+     'Disney Junior: Live on Stage!','The Magic of Disney Animation',"Jim Henson's Muppet*Vision 3-D",'Honey, I Shrunk The Kids Movie Set Adventure','Premiere Theater',"The Sorcerer's Hat"]
+    HS_VEN=['Pizza Planet',"Mama Melrose's Ristorante Italiano","50's Prime Time Cafe",'Hollywood and Vine','The Hollywood Brown Derby','ABC Commissary','Sci-Fi Dine-In Theater',
+     'Backlot Express',"Min and Bill's Dockside Diner","Rosie's All-American Café","Catalina Eddie's",'Toluca Legs Turkey Co.','Fairfax Faire',"Mickey's of Hollywood",'Tower Hotel Gifts','Celebrity 5 & 10']
 if HSC: ATTR=ATTR+HS_ATTR
 # Animal Kingdom: its rides, trails and theatre shows (names as in OpenStreetMap; Harambe Theatre is Festival of the Lion King's,
 # Theater In The Wild is Finding Nemo's), and its restaurants
@@ -500,6 +572,29 @@ if AKC:  # Discovery Island, the island in the middle of Animal Kingdom (not Bay
         t=w['t']
         if t.get('place')=='island' and t.get('name')=='Discovery Island' and w['ids'][0]==w['ids'][-1] and inside(centroid(pts(w['ids'])[:-1]),AKC):
             LANDS['di']=[R1(q) for q in simplify(pts(w['ids'])[:-1],1)];break
+if HS2014:  # 2014's other areas, drawn round their own attractions and streets (OpenStreetMap had no outlines for them then)
+    def hull(P):
+        P=sorted(set(P))
+        if len(P)<3: return P
+        cr=lambda o,a,b:(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0])
+        lo=[];up=[]
+        for q in P:
+            while len(lo)>=2 and cr(lo[-2],lo[-1],q)<=0: lo.pop()
+            lo.append(q)
+        for q in reversed(P):
+            while len(up)>=2 and cr(up[-2],up[-1],q)<=0: up.pop()
+            up.append(q)
+        return lo[:-1]+up[:-1]
+    def grow(P,d):
+        cx=sum(q[0] for q in P)/len(P);cy=sum(q[1] for q in P)/len(P)
+        return [(q[0]+(q[0]-cx)/(math.dist(q,(cx,cy)) or 1)*d,q[1]+(q[1]-cy)/(math.dist(q,(cx,cy)) or 1)*d) for q in P]
+    def area_of(names,d=10):
+        P=[ND[i] for w in WAYS.values() if w['t'].get('name') in names for i in w['ids']]
+        return [R1(q) for q in grow(hull(P),d)] if len(P)>2 else None
+    for k,names in (('soa',{'Streets of America','Premiere Theater','Lights! Motors! Action! Extreme Stunt Show',"Jim Henson's Muppet*Vision 3-D",'Honey, I Shrunk The Kids Movie Set Adventure'}),
+                    ('px',{'Toy Story Midway Mania!','Pixar Place','Mickey Avenue','Earful Tower'})):
+        a_=area_of(names)
+        if a_: LANDS[k]=a_
 print('land polygons',list(LANDS))
 # monorail: the two passenger loops around Seven Seas Lagoon, each as one closed line.
 # Express (outer beam): TTC -> Magic Kingdom -> TTC.  Resort (inner beam): TTC -> Polynesian -> Grand Floridian -> Magic Kingdom -> Contemporary -> TTC.

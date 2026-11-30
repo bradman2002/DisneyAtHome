@@ -92,6 +92,7 @@
  'js/pageant.js',
  'js/luminous.js',
  'js/treeoflife.js','js/birdshow.js',
+ 'js/choreo-osborne.js','js/osborne.js',
  'js/ride.js',
  'js/choreo-fantasmic.js',
  'js/fantasmic.js',
@@ -101,6 +102,7 @@
  'js/render.js',
  'js/ui.js',
  'js/tv.js'];
+if(window.HS14)BOOT_JS[0]=BOOT_JS[0].replace(/\.js$/,'-hs2014.js');
 (function(){var go=false;function start(){if(go)return;go=true;try{performance.mark('dah-scripts')}catch(e){}for(var i=0;i<BOOT_JS.length;i++){if(!BOOT_JS[i])continue;var e=document.createElement('script');e.src=BOOT_JS[i];e.async=false;document.body.appendChild(e)}}
  requestAnimationFrame(function(){setTimeout(start,0)});setTimeout(start,150)})(); /* async=false keeps them running in order; the timer starts them in a hidden tab, which draws nothing */</script>
 </body>

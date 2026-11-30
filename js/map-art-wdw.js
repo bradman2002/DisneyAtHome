@@ -266,7 +266,7 @@ function toyDeco(c,p,q,L,h){if(h<3)return;const S=Math.max(2.5,Math.min(h,4.5)),
   c.strokeStyle='rgba(255,255,255,.7)';c.lineWidth=.3;c.beginPath();const u=[wdwAt(p,q,i/n+.08/n,j*h/m+.3),wdwAt(p,q,(i+1)/n-.08/n,j*h/m+.3),wdwAt(p,q,(i+1)/n-.08/n,(j+1)*h/m-.3),wdwAt(p,q,i/n+.08/n,(j+1)*h/m-.3)];u.forEach((z,ii)=>ii?c.lineTo(...z):c.moveTo(...z));c.closePath();c.stroke()}}
 function batuuDeco(c,p,q,L,h){const r=seeded((p[0]*7+p[1])|0);c.fillStyle='rgba(90,70,50,.18)';for(let i=0;i<L/2;i++){const t=r(),a=wdwAt(p,q,t,h);c.fillRect(a[0]-.2,a[1],.4,h*(.3+r()*.5))}
  wdwWins(L,h,(t0,t1,v0,v1)=>{if(r()<.5)return;const a=wdwAt(p,q,(t0+t1)/2,(v0+v1)/2);c.fillStyle='#4a3a2e';c.beginPath();c.arc(a[0],a[1],Math.min(.7,(v1-v0)*.4),0,7);c.fill()})}
-const HSFRONT={hb:decoDeco,sb:decoDeco,el:decoDeco,ac:studioDeco,ga:brickDeco,ts:toyDeco,sw:batuuDeco};
+const HSFRONT={hb:decoDeco,sb:decoDeco,el:decoDeco,ac:studioDeco,ga:brickDeco,ts:toyDeco,sw:batuuDeco,soa:brickDeco,px:studioDeco}; /* soa, px: legacy 2014 (Streets of America's New York and San Francisco brick; Pixar Place's soundstages) */
 /* flat roofs split into their separate buildings, each a pale tone with a parapet edge (for the boulevards) */
 function wdwFlatRoofs(c,poly,hh,seed,pal){const top=poly.map(([x,y])=>[x,y-hh]),[mx,my]=wdwCen(top),R2=seeded(seed);let sxx=0,syy=0,sxy=0;for(const[x,y]of top){sxx+=(x-mx)**2;syy+=(y-my)**2;sxy+=(x-mx)*(y-my)}const an=.5*Math.atan2(2*sxy,sxx-syy);
  c.save();pathOf(c,top,1);c.clip();c.translate(mx,my);c.rotate(an);let u=-200;while(u<200){const w=5+R2()*6;c.fillStyle=tone(pal[(R2()*pal.length)|0],(R2()-.5)*.12);c.fillRect(u,-200,w,400);c.fillStyle='rgba(255,255,255,.55)';c.fillRect(u,-200,.45,400);c.fillStyle='rgba(0,0,0,.12)';c.fillRect(u+.45,-200,.25,400);
@@ -289,7 +289,7 @@ function steamer(c,e,P){const[mx,my]=wdwCen(P);let sxx=0,syy=0,sxy=0;for(const[x
  const f=pt(-L*.15,0,4.2);c.fillStyle='#e8c040';c.fillRect(f[0]-.7,f[1]-3.4,1.4,3.4);c.fillStyle='#222';c.fillRect(f[0]-.7,f[1]-3.6,1.4,.5);if(e){e.fillStyle='rgba(255,210,140,.7)';const w=pt(0,W*.6,3.2);e.fillRect(w[0]-1.5,w[1],3,.6)}}
 
 function hsBuilding(q,bb,land,hh,hs){const n=q.n||'';
- if(/^(The Twilight Zone Tower of Terror|Jim Henson|Mickey and Minnie|Rock ’n’ Roller|Millennium Falcon|Star Wars: Rise|Fantasmic|Theater of the Stars)/.test(n)||q.k==='stadium')return null;
+ if(/^(The Twilight Zone Tower of Terror|Jim Henson|Mickey and Minnie|Rock ’n’ Roller|Rock 'n' Roller|The Great Movie Ride|The Sorcerer's Hat|Earful Tower|Millennium Falcon|Star Wars: Rise|Fantasmic|Theater of the Stars)/.test(n)||q.k==='stadium')return null;
  if(!n&&typeof POS!=='undefined'&&POS['Pizza Rizzo']&&ptIn(POS['Pizza Rizzo'].c[0],POS['Pizza Rizzo'].c[1],q.p))return null;
  const towerB=OSM.buildings.find(b=>b.n==='The Twilight Zone Tower of Terror');if(towerB&&!n&&ptIn((bb[0]+bb[2])/2,(bb[1]+bb[3])/2,towerB.p))return null;
  const[mx,my]=wdwCen(q.p);
@@ -299,8 +299,9 @@ function hsBuilding(q,bb,land,hh,hs){const n=q.n||'';
  const st=LANDSTYLE[land];let A=0;for(let i=0;i<q.p.length;i++){const u=q.p[i],v=q.p[(i+1)%q.p.length];A+=u[0]*v[1]-v[0]*u[1]}A=Math.abs(A/2);
  let wall=st[0][hs%st[0].length],roof=q.c&&/^#/.test(q.c)?q.c:st[1][(hs>>>4)%st[1].length];
  if(land==='ac'){wall=['#f3ecdb','#efe6d2','#e9e2d4'][hs%3];roof=['#c9ccd6','#bfc4cf','#d4d6dc'][(hs>>>3)%3]}
- if(n==='Toy Story Mania!'){wall='#70aadb';roof='#c3c8b0'}
- const boulevard=land==='hb'||land==='sb'||land==='el',big=A>1500,showbox=(land==='ts'&&big&&n==='Toy Story Mania!')||(land==='el'&&n==='Star Tours: The Adventures Continue');
+ if(n==='Toy Story Mania!'||n==='Toy Story Midway Mania!'){wall='#70aadb';roof='#c3c8b0'}
+ if(land==='px'){wall=['#f3ecdb','#efe6d2','#e9e2d4'][hs%3];roof=['#c9ccd6','#bfc4cf','#d4d6dc'][(hs>>>3)%3]}
+ const boulevard=land==='hb'||land==='sb'||land==='el',big=A>1500,showbox=(land==='ts'&&big&&n==='Toy Story Mania!')||(land==='px'&&big&&n==='Toy Story Midway Mania!')||(land==='el'&&n==='Star Tours: The Adventures Continue');
  const a=n==='Star Tours: The Adventures Continue'&&AT.find(x=>x.osm===n);
  const draw=(c,e)=>{if(showbox)wdwShowBox(c,q.p,hh,hs);else{extrude(c,e,q.p,hh,wall,roof,{noWin:big||land==='ts',ridge:false,deco:fr});
    if(boulevard&&A>300)wdwFlatRoofs(c,q.p,hh,hs,['#e6e1d6','#d9d4ca','#ece6da','#cfd3d6','#e2dccf',tone(st[1][hs%st[1].length],.3)]);else if(land==='sw'&&A>200){const r=seeded(hs);for(let i=0,k=0;i<Math.min(4,A/250)&&k<30;k++){const x=bb[0]+(bb[2]-bb[0])*(.15+r()*.7),y=bb[1]+(bb[3]-bb[1])*(.15+r()*.7);if(!ptIn(x,y,q.p))continue;i++;const R=1.6+r()*2,t=y-hh;c.fillStyle=tone(roof,.15);c.beginPath();c.ellipse(x,t,R,R*.45,0,0,7);c.fill();c.fillStyle=tone(roof,.05);c.beginPath();c.ellipse(x,t,R,R*.45,0,Math.PI,0);c.quadraticCurveTo(x,t-R*1.3,x-R,t);c.fill()}}}};

@@ -54,7 +54,7 @@ function lvl(k,v,tc){const l=AU.L[k];if(!isFinite(v))v=0;if(l)l.g.gain.setTarget
 /* Is a show's music playing where you can hear it? Then the park's own sound (land music, ride audio, nature and the
    general crowd) fades right out and leaves the show alone. The water pageant and Luminous only count when the map is
    near them. */
-function showOn(){return(HEA.ready&&!HEA.audio.paused)||PARADES.some(P=>parPlaying(P.id))||(typeof ewpPlaying==='function'&&ewpPlaying()&&ewpNear()>.1)||(typeof lumPlaying==='function'&&lumPlaying()&&lumNear()>.1)||(typeof fmPlaying==='function'&&fmPlaying()&&fmNear()>.1)||(typeof birdPlaying==='function'&&birdPlaying()&&birdNear()>.1)||(typeof wocPlaying==='function'&&wocPlaying()&&wocNear()>.1)||(typeof clPlaying==='function'&&clPlaying()&&clNear()>.1)||(typeof tolPlaying==='function'&&tolPlaying()&&tolNear()>.1)||
+function showOn(){return(typeof osbPlaying==='function'&&osbPlaying()&&osbNear()>.1)||(HEA.ready&&!HEA.audio.paused)||PARADES.some(P=>parPlaying(P.id))||(typeof ewpPlaying==='function'&&ewpPlaying()&&ewpNear()>.1)||(typeof lumPlaying==='function'&&lumPlaying()&&lumNear()>.1)||(typeof fmPlaying==='function'&&fmPlaying()&&fmNear()>.1)||(typeof birdPlaying==='function'&&birdPlaying()&&birdNear()>.1)||(typeof wocPlaying==='function'&&wocPlaying()&&wocNear()>.1)||(typeof clPlaying==='function'&&clPlaying()&&clNear()>.1)||(typeof tolPlaying==='function'&&tolPlaying()&&tolNear()>.1)||
  (typeof welcPlaying==='function'&&welcPlaying())||(typeof anthemPlaying==='function'&&anthemPlaying())||(typeof kissPlaying==='function'&&kissPlaying())}
 function auTick(){if(!AU.ready||FF)return;
  // a large jump in simulated time means a seek or a fast speed: resync state without firing stale one-shots
@@ -124,7 +124,7 @@ function parkAreaTargets(){const t={};for(const k in AREA)t[k]=0;
  if(T<OPEN*3600-1800||T>CLOSE*3600+900)return t;
  if(SV.on){t.ms=1;return t}
  if(typeof EPCOT!=='undefined'&&EPCOT&&cam.x>EPR[0]-250&&cam.x<EPR[2]+250&&cam.y>EPR[1]-250&&cam.y<EPR[3]+250){t.ep=Math.max(0,Math.min(1,(cam.m-.3)/.45));return t} /* over EPCOT: its one loop, fading as you zoom out */
- if(typeof HSR!=='undefined'&&HSR&&cam.x>HSR[0]-250&&cam.x<HSR[2]+250&&cam.y>HSR[1]-250&&cam.y<HSR[3]+250){const z=Math.max(0,Math.min(1,(cam.m-.3)/.45)),g=Math.max(0,Math.min(1,1-(Math.hypot(cam.x-5070,cam.y-7875)-70)/60));t.gx=z*g;t.hs=z*(1-g);return t} /* over Hollywood Studios: one loop for the whole park, except Galaxy's Edge (around Oga's Cantina), which plays its own */
+ if(typeof HSR!=='undefined'&&HSR&&cam.x>HSR[0]-250&&cam.x<HSR[2]+250&&cam.y>HSR[1]-250&&cam.y<HSR[3]+250){const z=Math.max(0,Math.min(1,(cam.m-.3)/.45)),g=HS14?0:Math.max(0,Math.min(1,1-(Math.hypot(cam.x-5070,cam.y-7875)-70)/60)); /* no Galaxy's Edge in legacy 2014 */t.gx=z*g;t.hs=z*(1-g);return t} /* over Hollywood Studios: one loop for the whole park, except Galaxy's Edge (around Oga's Cantina), which plays its own */
  /* nearness of each land's centre to the middle of the screen; the nearest dominates, and everything fades as you zoom out */
  const zoom=Math.max(0,Math.min(1,(cam.m-.55)/.9)),w={};let sum=0,top=0;
  if(DL){for(const lk in DLAREA){const L=LANDS[lk];if(!L)continue;let d=Math.hypot(cam.x-L[1],cam.y-L[2]);if(lk==='ms'&&LANDS.hub)d=Math.min(d,Math.hypot(cam.x-LANDS.hub[1],cam.y-LANDS.hub[2])*.8);
@@ -200,7 +200,7 @@ const RIDEAUD={'The Haunted Mansion':'mansion','Pirates of the Caribbean':'pirat
  'The Twilight Zone Tower of Terror':'tot','Star Wars: Rise of the Resistance':'rotr',"Mickey and Minnie's Runaway Railway":'railway','Star Tours: The Adventures Continue':'startours',
  'Indiana Jones Epic Stunt Spectacular!':'indy','Kilimanjaro Safaris':'safari','Avatar Flight of Passage':'fop','Expedition Everest: Legend of the Forbidden Mountain':'everest',"Jim Henson's Muppet*Vision 3-D":'muppets',
  'Spaceship Earth':'spaceship','Guardians Of The Galaxy: Cosmic Rewind':'cosmic','Test Track':'testtrack','Mission: SPACE':'missionspace','Remy’s Ratatouille Adventure':'remy',
- 'Gran Fiesta Tour Starring The Three Caballeros':'fiesta','The Seas with Nemo & Friends':'seas','Rock ’n’ Roller Coaster Starring The Muppets':'rnrc','TRON Lightcycle / Run':'tron','Jungle Cruise':'jungle',"Buzz Lightyear's Space Ranger Spin":'buzz'};
+ 'Gran Fiesta Tour Starring The Three Caballeros':'fiesta','The Seas with Nemo & Friends':'seas','Rock ’n’ Roller Coaster Starring The Muppets':'rnrc',"Rock 'n' Roller Coaster Starring Aerosmith":'rnrc14','The Great Movie Ride':'gmr' /* legacy 2014: optional audio/ride-rnrc14.mp3, ride-gmr.mp3 */,'TRON Lightcycle / Run':'tron','Jungle Cruise':'jungle',"Buzz Lightyear's Space Ranger Spin":'buzz'};
 if(DL)Object.assign(RIDEAUD,{'"It\'s a Small World"':'smallworld',"Soarin' Around the World":'soarin'}); /* Disneyland's versions of the same rides (spelled differently in its map data) share the recordings */
 const RA={bad:{},heard:{}};let rideLevel=0;
 const rideAt=a=>a&&RIDEAUD[a.osm];

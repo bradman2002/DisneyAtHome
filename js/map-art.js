@@ -593,7 +593,7 @@ function mexicoPyramid(c,e,poly,S2){const P_=[...new Map(poly.map(p=>[p.join(),p
    toy colours and Galaxy's Edge's weathered Batuu stone under its petrified spires. Landmarks: the Hollywood Tower Hotel
    (Tower of Terror), the Chinese Theatre in front of Mickey & Minnie's Runaway Railway, the giant guitar at Rock 'n'
    Roller Coaster and the Millennium Falcon on its landing pad. */
-const HSL_ART=new Set(['hb','el','ga','sw','ts','ac','sb']);
+const HSL_ART=new Set(['hb','el','ga','sw','ts','ac','sb','soa','px']); /* soa, px: legacy 2014's Streets of America and Pixar Place */
 Object.assign(LANDSTYLE,{
  hb:[['#f4e6cf','#f1d6c6','#e4ead8','#f5e3b8','#dce8ec','#efd9e4'],['#c99a6a','#a5836a','#b86c55','#8fa3a8']],
  sb:[['#f3ddc2','#eed2ba','#f7e8cd','#e6c7aa'],['#b6573a','#a35d3c','#c7764a']],
@@ -601,7 +601,9 @@ Object.assign(LANDSTYLE,{
  ga:[['#cbb79f','#bba78f','#dacdb8'],['#7e6e5e','#91806d','#6f6458']],
  ac:[['#ebe5f2','#dde2f1','#f3ecdb'],['#6c76c9','#8a93d6','#9aa0b8']],
  ts:[['#f3d56c','#ea6a5e','#70aadb','#83c870','#f2efe4'],['#e8605a','#3f7fd0','#f2c24a','#58a85a']],
- sw:[['#cfb99c','#c0a78a','#d9c8ae','#b9a284'],['#a39279','#93836c','#b3a286']]});
+ sw:[['#cfb99c','#c0a78a','#d9c8ae','#b9a284'],['#a39279','#93836c','#b3a286']],
+ soa:[['#b9553f','#a86a4f','#c9a27a','#8a5a4a','#d8c6a8','#9a7a62'],['#5e5650','#6f6458','#4f4a48']],
+ px:[['#f3ecdb','#e9e2d4','#f6e3b0'],['#c9ccd6','#bfc4cf','#d4d6dc']]});
 /* ---------- Animal Kingdom ----------
    Land palettes: the Oasis's rockwork and thatch, Discovery Island's bright painted wood, Harambe's (Africa) weathered
    plaster and thatch, Anandapur's (Asia) ochre and red with faded green roofs, Pandora's moss and stone. Its resorts:
@@ -706,6 +708,27 @@ function chineseTheatre(c,e,bb,S2){const fr=OSM.places.hsbooth||[bb[2],bb[1]],cx
 function bigGuitar(c,x,y,h){c.save();c.translate(x,y);c.rotate(-.35);c.fillStyle='rgba(30,30,30,.25)';c.beginPath();c.ellipse(h*.2,1,h*.3,h*.08,0,0,7);c.fill();
  c.fillStyle='#c8232c';c.beginPath();c.ellipse(0,-h*.18,h*.16,h*.2,0,0,7);c.fill();c.beginPath();c.ellipse(0,-h*.42,h*.12,h*.14,0,0,7);c.fill();
  c.fillStyle='#f2efe6';c.fillRect(-h*.06,-h*.36,h*.12,h*.12);c.fillStyle='#6b4a2a';c.fillRect(-h*.025,-h*1.0,h*.05,h*.5);c.fillStyle='#e8e8e8';c.fillRect(-h*.05,-h*1.06,h*.1,h*.1);c.restore()}
+/* legacy 2014: the Sorcerer's Hat (1.0, 2001 to 2015), 37 m tall at the end of Hollywood Boulevard: Mickey's blue wizard hat with
+   its tip curling back, gold stars and moons, and two black mouse ears */
+function sorcHat(c,e,x,y,S2){const h=37*S2,w=h*.32;
+ c.fillStyle='rgba(30,40,50,.25)';c.beginPath();c.ellipse(x+h*.35,y+2,w*1.3,w*.35,0,0,7);c.fill();
+ c.fillStyle='#1d1d22';for(const sg of[-1,1]){c.beginPath();c.arc(x+sg*w*.95,y-h*.62,w*.45,0,7);c.fill()} /* the ears, behind */
+ const g=c.createLinearGradient(x-w,0,x+w,0);g.addColorStop(0,'#2a3f9a');g.addColorStop(.6,'#3b5ccf');g.addColorStop(1,'#22337a');c.fillStyle=g;
+ c.beginPath();c.moveTo(x-w*1.25,y);c.quadraticCurveTo(x-w*.5,y-h*.45,x-w*.25,y-h*.8);c.quadraticCurveTo(x-w*.2,y-h*1.02,x+w*.55,y-h*.92);c.quadraticCurveTo(x+w*.1,y-h*.85,x+w*.45,y-h*.55);c.quadraticCurveTo(x+w*.7,y-h*.2,x+w*1.25,y);c.closePath();c.fill();
+ c.fillStyle='#2a3f9a';c.beginPath();c.ellipse(x,y,w*1.35,w*.32,0,0,7);c.fill(); /* the brim */
+ c.fillStyle='#f2c94a';const star=(sx,sy,r)=>{c.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2?r*.45:r;c.lineTo(sx+Math.cos(a)*rr,sy+Math.sin(a)*rr)}c.fill()};
+ star(x-w*.3,y-h*.3,w*.16);star(x+w*.35,y-h*.42,w*.12);star(x-w*.05,y-h*.6,w*.1);star(x+w*.3,y-h*.86,w*.09);
+ c.beginPath();c.arc(x+w*.15,y-h*.18,w*.14,0,7);c.fill();c.fillStyle='#3b5ccf';c.beginPath();c.arc(x+w*.21,y-h*.2,w*.12,0,7);c.fill(); /* a moon */
+ if(e){e.fillStyle='rgba(120,160,255,.35)';e.beginPath();e.ellipse(x,y-h*.4,w*1.1,h*.45,0,0,7);e.fill()}}
+/* legacy 2014: the Earful Tower, the studio water tower with Mickey's ears (to 2016) */
+function earfulTower(c,e,x,y,S2){const h=40*S2,r=h*.16;
+ c.fillStyle='rgba(30,40,30,.25)';c.beginPath();c.ellipse(x+h*.3,y+1.5,r*1.4,r*.4,0,0,7);c.fill();
+ c.strokeStyle='#8a8f96';c.lineWidth=.8;c.beginPath();for(const dx of[-r*.8,-r*.3,r*.3,r*.8]){c.moveTo(x+dx*1.15,y);c.lineTo(x+dx*.85,y-h*.55)}c.moveTo(x-r,y-h*.28);c.lineTo(x+r,y-h*.28);c.stroke();
+ const g=c.createLinearGradient(x-r,0,x+r,0);g.addColorStop(0,'#aeb4bb');g.addColorStop(.5,'#dfe3e8');g.addColorStop(1,'#9aa1a9');c.fillStyle=g;c.fillRect(x-r,y-h*.82,r*2,h*.27);
+ c.fillStyle='#c4c9cf';c.beginPath();c.ellipse(x,y-h*.55,r,r*.3,0,0,7);c.fill();
+ c.fillStyle='#e9ecef';c.beginPath();c.moveTo(x-r*1.1,y-h*.82);c.lineTo(x,y-h*.97);c.lineTo(x+r*1.1,y-h*.82);c.closePath();c.fill();
+ c.fillStyle='#1d1d22';for(const sg of[-1,1]){c.beginPath();c.arc(x+sg*r*1.05,y-h*.95,r*.55,0,7);c.fill()}
+ c.fillStyle='#c8232c';c.font=`bold ${Math.max(2,r*.55)}px sans-serif`;c.textAlign='center';c.fillText('★',x,y-h*.66)}
 /* the Millennium Falcon on its outline in the map data: the saucer, its two forward mandibles and the side cockpit */
 function falcon(c,e,o){const b=bbox(o),x=(b[0]+b[2])/2,y=(b[1]+b[3])/2,r=Math.min(b[2]-b[0],b[3]-b[1])*.5,z=2.2;
  c.fillStyle='rgba(30,40,30,.3)';c.beginPath();c.ellipse(x+3,y+2,r*1.05,r*.95,0,0,7);c.fill();
@@ -901,8 +924,10 @@ function paintMap(rx,ry,rw,rh,mss){
    const W_=OSM.areas.find(a=>a.k==='water'&&(()=>{const b=bbox(a.o);return b[2]-b[0]<14&&Math.abs(b[0]-bb[2])<25&&Math.abs(b[1]-bb[1])<25})());
    if(W_){const wb=bbox(W_.o);B.push({y:wb[3]+.5,f:()=>courtyardFountain(c,e,(wb[0]+wb[2])/2,(wb[1]+wb[3])/2)})}continue}
   if(!q.n&&POS['Pizza Rizzo']&&ptIn(POS['Pizza Rizzo'].c[0],POS['Pizza Rizzo'].c[1],q.p)){const qq=q;B.push({y:bb[3],f:()=>extrude(c,e,qq.p,hh,'#b9553f','#7a4b3c',{ridge:false,deco:(c,p,q2,L,h)=>{c.strokeStyle='#f3e6c8';c.lineWidth=.6;c.beginPath();c.moveTo(p[0],p[1]-h+.4);c.lineTo(q2[0],q2[1]-h+.4);c.moveTo(p[0],p[1]-h*.45);c.lineTo(q2[0],q2[1]-h*.45);c.stroke()}})});continue} /* PizzeRizzo and Mama Melrose's: brick, cream trim */
-  if(q.n==="Mickey and Minnie's Runaway Railway"){const qq=q;B.push({y:bb[3],f:()=>{extrude(c,e,qq.p,hh,'#d8c9b0','#9d8f7a',{noWin:true,ridge:false});chineseTheatre(c,e,bb,S2)}});continue}
-  if(q.n==='Rock ’n’ Roller Coaster Starring The Muppets'){const qq=q;B.push({y:bb[3],f:()=>{extrude(c,e,qq.p,hh,'#3a3d48','#5a5e6a',{noWin:true,ridge:false});const g_=OSM.places.hsbooth||[bb[2],bb[3]];bigGuitar(c,bb[2]-8,bb[3]-4,26)}});continue}
+  if(q.n==="The Sorcerer's Hat"){B.push({y:bb[3]+2,f:()=>sorcHat(c,e,cx_,(bb[1]+bb[3])/2,S2)});continue}
+  if(q.n==='Earful Tower'){B.push({y:bb[3]+1,f:()=>earfulTower(c,e,cx_,(bb[1]+bb[3])/2,S2)});continue}
+  if(q.n==="Mickey and Minnie's Runaway Railway"||q.n==='The Great Movie Ride'){const qq=q;B.push({y:bb[3],f:()=>{extrude(c,e,qq.p,hh,'#d8c9b0','#9d8f7a',{noWin:true,ridge:false});chineseTheatre(c,e,bb,S2)}});continue}
+  if(q.n==='Rock ’n’ Roller Coaster Starring The Muppets'||q.n==="Rock 'n' Roller Coaster Starring Aerosmith"){const qq=q;B.push({y:bb[3],f:()=>{extrude(c,e,qq.p,hh,'#3a3d48','#5a5e6a',{noWin:true,ridge:false});const g_=OSM.places.hsbooth||[bb[2],bb[3]];bigGuitar(c,bb[2]-8,bb[3]-4,26)}});continue}
   if(tronB&&q===tronB){B.push({y:bb[3],f:()=>tronBuilding(c,e,q,hh)});continue}
   if(tronCv&&q===tronCv){const qq=q;B.push({y:bb[3]+2,f:()=>tronCanopy(c,e,qq.p,bb)});continue} /* the TRON canopy */
   if(q.k==='roof'){roof=tone(roof,.25);hh=Math.min(hh,3.4)}

@@ -557,9 +557,22 @@ The end goal is a background display: TV mode runs the whole thing unattended on
   - Legacy is Hollywood Studios only for now: the map opens there, the list/filter shows only its lands, TV mode stays on 'hs' with no roam.
   - Moving lights on the map: roofline marquee chasers, canopy colour waves, comets along the strands, the tree's spiral, the turning
     globe, searchlights during a dance. Entertainment has "Watch the lights dance" (`osbWatch`; turns the display on out of season).
-  - Street view in legacy is Streets of America (`osbStreet` in osborne.js, a perspective scene after the owner's photo) instead of Main
-    Street; the button reads "Streets of America". `?osborne` = the shareable show-only page: that street view at 7 pm, clock held, the
-    dance looping with no gap (`OSB.only`, `osbOnlyHold`), controls hidden (`body.osbOnly`).
+  - Street view in legacy is Streets of America (`osbStreet` in osborne.js) instead of Main Street: built like Main Street's view (owner:
+    "It should feel just like main street, alive"): New York brownstones (OSV_L) and San Francisco Victorians (OSV_R) with windows,
+    awnings, signs, fire escapes, water towers; the sim's guests in Streets of America (mapped along the street's main direction) plus a
+    strolling crowd; lights on the fronts, decorations on the roofs and walls, the canopy and the tree. Use `osvMix` (hex) not `mixC`
+    (returns rgb()) when a colour gets mixed twice. After the owner's photos: a tent-shaped canopy of blue/violet lights on a black
+    steel frame, lit trees and a gold geodesic ornament and a red sleigh hanging from it, a red-and-white end building; on the roofs
+    (from the real display: 30-ft carousels of 12 angels, the spinning Earth with Little Rock and Bethlehem, Santa and reindeer, toy
+    soldiers, lit trees). The angel carousel follows Yesterland's 2015 photo: a 12-sided gold wheel on a pole overhanging the front, spokes to a
+    hub and star chords, outline angels with trumpets (gold/blue) at the corners; drawn after its own front (`POST`). Soap snow falls all
+    evening while the lights are on (thick during a dance), in the street view and on the map. The ordinary lights (lamps, windows, marquee) are dimmed while the Osborne Lights are on. Camera looks up a
+    little (hy +20%) so the rooftops show. Lights are painted building by building, far to near (`flush`): each building's roof
+    displays, then its front over their feet, so nearer buildings hide what stands behind them; the button reads "Streets of America". `?osborne` = the shareable show-only page: that street view at 7 pm, clock held, the
+    dance looping with no gap (`OSB.only`, `osbOnlyHold`); opens on the map centred on the lights, controls hidden except the
+    Map / Streets of America switch (`body.osbOnly`).
+- The "Click anywhere for sound" hint is off (owner, 29 Nov 2026); `soundHint` keeps it hidden. Sound still starts on its own where allowed,
+  else on the first click or key.
 ## Ideas not done yet
 - YouTube chat commands (owner, 26 Nov 2026: tabled). Plan if picked up: a script on the Mac mini reads live chat (`pytchat`, or the official
   API at about one read per 45 s on the free quota), posts commands to `tools/serve.py` (/cmd), the TV page polls it locally; !parade/!fireworks

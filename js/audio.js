@@ -184,7 +184,7 @@ async function loadAudioFiles(files){const st=t=>{const e=$('#afStat');if(e)e.te
    you use a lot, and the TV launchers allow it outright); otherwise it starts on your first click, tap or key press
    anywhere, with a small reminder on screen until then. */
 function soundRunning(){return AU.ctx&&AU.ctx.state==='running'}
-function soundHint(){const h=$('#sndHint');if(h)h.hidden=soundRunning()||AU.mute}
+function soundHint(){const h=$('#sndHint');if(h)h.hidden=true} /* the "Click anywhere for sound" hint is off (owner, 29 Nov 2026: "can we get rid of the tap to load audio"); sound still starts by itself where the browser allows it, else on the first click or key */
 function soundKick(){unlockRide();if(!AU.ctx){auInit();return}AU.ctx.resume().then(soundHint);for(const k in AM.el){const a=AM.el[k];if(a&&a.volume>.004&&a.paused)a.play().catch(()=>{})}}
 function soundAuto(){auInit();setTimeout(soundHint,1500);
  const once=()=>{soundKick();if(soundRunning()||AU.ctx)setTimeout(()=>{if(soundRunning()){for(const e of['pointerdown','keydown','touchend'])removeEventListener(e,once,true)}soundHint()},300)};
@@ -207,7 +207,7 @@ const rideAt=a=>a&&RIDEAUD[a.osm];
 async function rideSaved(k){try{const db=await IDB();return await new Promise(res=>{const r=db.transaction('files').objectStore('files').get('ride-'+k);r.onsuccess=()=>res(r.result&&r.result.blob);r.onerror=()=>res(null)})}catch(e){return null}}
 let MONOHOVER=false; /* the mouse is over a monorail (set in ui.js) */
 function rideTargets(){const t={};for(const n in RIDEAUD)t[RIDEAUD[n]]=0;t.monorail=0;t.skyliner=0;
- if(SV.on)return t;
+ if(SV.on||typeof OSB!=='undefined'&&OSB.only)return t; /* ?osborne: only the lights' music, no Muppet*Vision (owner, 29 Nov 2026: "Mute the muppets audio for this export as well") */
  /* the monorail's onboard audio (audio/ride-monorail.mp3): while TV mode rides along with a train, while a train's card is open, or while the mouse is over one; only in operating hours */
  if(!DL&&T>OPEN*3600-5400&&T<CLOSE*3600+3600)t.monorail=follow&&follow.k==='m'?1:sel&&sel.k==='m'&&sheet==='detail'?.95:MONOHOVER?.85:0;const z=Math.max(0,Math.min(1,(cam.m-1.9)/1.1));
  /* the Skyliner's sounds (audio/ride-skyliner.mp3): close in on one of its lines while it runs */

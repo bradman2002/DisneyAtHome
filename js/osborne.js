@@ -10,10 +10,11 @@ const OSB={file:'audio/osborne.mp3',dusk:17.75,D:typeof CHOREO_OSB!=='undefined'
 if(typeof HS14!=='undefined'&&HS14){const A=OSB.a,a=A.audio;a.preload='auto';a.loop=false;a.addEventListener('canplay',()=>{A.ready=true});a.addEventListener('error',()=>{A.ready=false;A.src='none'});setTimeout(()=>loadTrack(a,OSB.file),0)}
 /* ?osborne: a page to share that is only the show (owner, 29 Nov 2026: "add a link for legacy streetview so I can share just that. That
    link should just play the show on repeat at night"). Streets of America's street view at 7 pm on a December night, the clock held there,
-   the dance playing over and over with no gap, and none of the site's controls. */
+   the dance playing over and over with no gap; it opens on the map centred on the lights, with only the Map / Streets of America switch. */
 OSB.only=typeof HS14!=='undefined'&&HS14&&/[?&]osborne\b/.test(location.search);
 function osbOnlyHold(){if(!OSB.only)return;OSB.userOn=true;if(OSB.loop0==null)OSB.loop0=performance.now()/1000;document.body.classList.add('osbOnly');
- if(typeof LIVE!=='undefined'&&LIVE.follow&&typeof liveUnfollow==='function')liveUnfollow();if(Math.abs(T-19*3600)>120)seek(19*3600);playing=false;if(typeof SV!=='undefined'&&!SV.on&&typeof setView==='function')setView(true)}
+ if(typeof LIVE!=='undefined'&&LIVE.follow&&typeof liveUnfollow==='function')liveUnfollow();if(Math.abs(T-19*3600)>120)seek(19*3600);playing=false;
+ if(!OSB.framed&&typeof cam!=='undefined'){OSB.framed=true;const G=osbGeo();if(typeof SV!=='undefined'&&SV.on)setView(false);follow=null;cam.x=cam.tx=G.c[0];cam.y=cam.ty=G.c[1]+5;cam.m=cam.tm=3.3}} /* opens on the map, centred on the lights (owner: "let the export for the osborne lights be the map by default"); the Map / Streets of America switch stays for the street view */
 if(OSB.only){const go=()=>{osbOnlyHold();setInterval(osbOnlyHold,2000)};document.readyState==='complete'?setTimeout(go,1200):addEventListener('load',()=>setTimeout(go,1200))}
 const osbLegacy=()=>typeof HS14!=='undefined'&&HS14&&!!(OSM.lands&&OSM.lands.soa);
 function osbSeason(){if(OSB.userOn)return true;const m=/^\d{4}-(\d{2})-(\d{2})/.exec(dateStr||'');if(!m)return false;const md=+m[1]*100+ +m[2];return md>=1106||md<=104}
@@ -95,9 +96,9 @@ function osbDraw(now,nf){if(!osbLit()||nf<.15)return;const G=osbGeo(),z=zf();
   cx.globalAlpha=on;cx.fillStyle='#fff6c8';cx.beginPath();cx.arc(G.tree[0],G.tree[1]-G.TH-1.2,1.1+(s!==null?flash*.8:0),0,7);cx.fill()} /* the tree's star */
  cx.restore();
  /* the snow: soap flakes falling through the street while the lights dance */
- if(s!==null){const k=Math.min(1,s/15,(OSB.D-s)/15),n=Math.round(380*k*(.5+.5*env)),sec=now/1000;cx.save();cx.fillStyle='rgba(255,255,255,.9)';
+ {const k=s!==null?Math.min(1,s/15,(OSB.D-s)/15):0,n=Math.round(220*on+320*k*(.5+.5*env)),sec=now/1000; /* the soap snow on the map too: light all evening, thick during a dance */cx.save();cx.fillStyle='rgba(255,255,255,.9)';
   for(let i=0;i<n;i++){const a=Math.abs((Math.sin(i*12.9898)*43758.5453)%1),b=Math.abs((Math.sin(i*78.233)*12345.678)%1),x=G.bx[0]+a*(G.bx[2]-G.bx[0])+Math.sin(sec*.7+i)*2,y=G.bx[1]+b*(G.bx[3]-G.bx[1]);
-   if(!G.inS(x,y))continue;const hh=24-((sec*2.2+b*24+a*9)%24);cx.beginPath();cx.arc(x,y-hh,.35+a*.3,0,7);cx.fill()}cx.restore()}}
+   if(!G.inS(x,y))continue;const hh=24-((sec*2.2+b*24+a*9)%24);cx.beginPath();cx.arc(x,y-hh,.6+a*.55,0,7);cx.fill()}cx.restore()}}
 /* the soundtrack, in time with the dance while the map is near Streets of America */
 function osbNear(){if(!osbLegacy())return 0;if(SV.on)return 1;const G=osbGeo();return Math.max(0,Math.min(1,prox(G.c[0],G.c[1],170)*1.8-.1))}
 const osbPlaying=()=>!OSB.a.audio.paused;
@@ -105,71 +106,173 @@ function osbSync(){const A=OSB.a,a=A.audio,st=typeof CHOREO_OSB!=='undefined'&&o
  if(!want){if(!a.paused)a.pause();return}setVol(a,(AU.mute?0:AU.v.master)*near);
  if(a.paused){a.currentTime=Math.max(0,st);a.play().catch(()=>{})}else syncTrack(A,a,a.currentTime-st,()=>{a.currentTime=Math.max(0,st)})}
 /* ===== Streets of America street view (owner, 29 Nov 2026: "add a streetview for that like main street ... It should look like this and the
-   lights should dance", with a photo): standing in the crowd on the New York street, looking down it. Both sides are brownstone and
-   clapboard fronts covered edge to edge in lights (magenta, violet, gold, green, ice blue), their windows outlined; overhead the canopy of
-   white and blue lights runs to the far end, where the green tree stands with its star; lit trees and a gold carousel hang from the
-   canopy; a street lamp on the right; the crowd's heads in front. Between dances the lights twinkle and chase; during one they flash,
-   sweep and change colour with the music (the same cues as the map) and snow falls. Legacy mode's street view (in place of Main Street). */
-const OSV={geo:null};
-function osvGeo(){if(OSV.geo)return OSV.geo;const r=seeded(1989),B=[];
- for(const side of[-1,1]){let z=2.5;let i=0;while(z<66){const L=5+r()*6,h=8+r()*7;B.push({side,z0:z,z1:Math.min(66,z+L),h,X:side*(5.6+r()*.5),c:i+(side>0?3:0),win:r()<.7,ww:1.8+r()*.8,wh:2.3+r()*.6});z+=L+.2;i++}}
- const P=[];for(let i=0;i<70;i++){const u=r();P.push({x:u,s:.75+r()*.55,d:r(),c:r()})}P.sort((a,b)=>a.s-b.s);
- return OSV.geo={B,P}}
+   lights should dance", then "the stuff that should be on the roofs and like on the side. There should be people walking on the street ...
+   It should feel just like main street, alive"). Built like the Main Street view: real facades in perspective (New York brownstones,
+   a theatre and shops on the left; San Francisco Victorians with bay windows on the right), water towers on the roofs, fire escapes,
+   awnings and street lamps, the park's own guests walking the street (from the simulation, mapped from Streets of America on the map)
+   plus the evening crowd strolling and stopping to look up. In the season after dark the Osborne Lights cover the fronts, outline the
+   cornices and windows, stand on the roofs (lit trees, angels, stars, reindeer) and hang on the walls (wreaths, candy canes, snowflakes);
+   the canopy runs overhead to the tree at the end. Between dances they twinkle and chase; during one they flash, sweep and change
+   colour with the music and snow falls. Drag to look around, as on Main Street. Legacy mode's street view (in place of Main Street). */
+const OSV={geo:null,HW:7.5,EY:2.6,Z0:6,Z1:96};
+/* [sign, length m, height m, storeys, wall, trim, awning, roof, extras] */
+const OSV_L=[['GROCERY',9,11,3,'#9a4a3a','#e9dcc0','#2a6a3d','flat',{esc:1}],['NEW YORK STREET',12,15,4,'#7a5a4a','#d8c8a8','#8a2a2a','flat',{tank:1,esc:1}],['THEATER',14,13,3,'#c9b89a','#7a2a2a','#c8323a','flat',{marquee:1}],
+ ['DELI',8,10,3,'#a85a42','#f0e6d0','#2f4f7a','flat',{esc:1}],['HOTEL',13,17,5,'#8a6450','#e2d4b8','#5a3a6a','flat',{tank:1}],['BAKERY',9,11,3,'#b8704f','#f3ead3','#c87a2a','flat',{esc:1}],
+ ['TAILOR',10,12,3,'#6f5a4a','#d8c8a8','#2a6a3d','flat',{}],['MAMA MELROSE’S',14,13,3,'#c96a4a','#f3ead3','#2a6a3d','flat',{tank:1}]];
+const OSV_R=[['CABLE CAR',10,12,3,'#e8c8d0','#ffffff','#7a3f8c','gable',{bay:1}],['ANTIQUES',9,11,3,'#bcd6c8','#ffffff','#2d8a8a','gable',{bay:1}],['PRINT SHOP',11,13,3,'#f3e2a8','#ffffff','#c87a2a','gable',{bay:1}],
+ ['GALLERY',9,11,3,'#c8d0ea','#ffffff','#1f4f9a','gable',{bay:1}],['FLOWERS',10,12,3,'#f0c8b8','#ffffff','#c8323a','gable',{bay:1}],['PIZZA PLANET',13,10,2,'#d0d8e8','#2f4f6f','#3a5ac8','flat',{marquee:1}],
+ ['CAFE',9,11,3,'#e8dcc0','#ffffff','#2a6a3d','gable',{bay:1}],['BOOKS',11,12,3,'#d8b8d8','#ffffff','#7a3f8c','gable',{bay:1}]];
+function osvGeo(){if(OSV.geo)return OSV.geo;const B=[],r=seeded(2014);
+ for(const[side,L]of[[-1,OSV_L],[1,OSV_R]]){let z=OSV.Z0,i=0;while(z<OSV.Z1){const[sign,len,h,st,wall,trim,awn,roof,x]=L[i%L.length];B.push({side,z0:z,z1:Math.min(OSV.Z1,z+len),h:h*(.92+r()*.16),st,wall,trim,awn,roof,sign,i,...x,deco:Math.floor(r()*4)});z+=len;i++}}
+ /* where the street runs on the map: the main direction of Streets of America's walkways, for placing the park's guests on it */
+ const G=osbGeo();let sxx=0,sxy=0,syy=0;for(const P of OSM.paths){if(!P.p)continue;for(let i=1;i<P.p.length;i++){const a=P.p[i-1],b=P.p[i];if(!G.inS((a[0]+b[0])/2,(a[1]+b[1])/2))continue;const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;sxx+=dx*dx/l;sxy+=dx*dy/l;syy+=dy*dy/l}}
+ const an=.5*Math.atan2(2*sxy,sxx-syy),ax=[Math.cos(an),Math.sin(an)];
+ const W=[];for(let i=0;i<110;i++)W.push({x:(r()-.5)*2*(OSV.HW-1.2),z0:r()*90,v:r()<.22?0:(.7+r()*.7)*(r()<.5?-1:1),c:Math.floor(r()*6),sk:Math.floor(r()*5),hr:Math.floor(r()*5),n:1+(r()<.35?1:0)+(r()<.15?1:0),ph:r()*9});
+ return OSV.geo={B,ax,W}}
 const OSV_COL=['#ff3fb4','#b04aff','#ffc23a','#4aff8a','#3ad8ff','#ff5a5a','#ff7ad9','#7a8cff','#fff0c8'];
-function osbStreet(rdt){const G=osvGeo(),t=performance.now()/1000,w=cw,h=ch,f=h*.95,hy=h*.5,EY=1.7,c=cx;
- const P=(X,Y,Z)=>[w/2+X*f/Z,hy-(Y-EY)*f/Z];
+const osvMix=(a,b,t)=>{const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16),m=k=>Math.round(((pa>>k)&255)+(((pb>>k)&255)-((pa>>k)&255))*t);return'#'+((1<<24)+(m(16)<<16)+(m(8)<<8)+m(0)).toString(16).slice(1)}; /* like mixC, but hex in and out so it can be mixed again */
+function osbStreet(rdt){if(typeof svLayout==='function'&&(!SV.f||SV.dirty&&!SV.hy))svLayout();const G=osvGeo(),t=performance.now()/1000,w=cw,h=ch,f=SV.f*.48,hy=SV.hy+ch*.2,EY=OSV.EY,HW=OSV.HW,c=cx;
+ const P=(X,Y,Z)=>[w/2+(X-SV.pan*.5)*f/Z,hy-(Y-EY)*f/Z];
  const lit=osbLit()&&nf>.15,on=lit?Math.min(1,(nf-.15)/.35):0,s=lit&&typeof CHOREO_OSB!=='undefined'?osbClock():null;let env=0,song=0,bt=0,since=9;
  if(s!==null)[env,song,bt,since]=osbState(s);
- const pal=OSB_PAL[song%OSB_PAL.length],pat=song%4,flash=Math.exp(-since*5),day=1-Math.min(1,nf*1.4);
+ const pal=OSB_PAL[song%OSB_PAL.length],pat=song%4,flash=Math.exp(-since*5),day=1-Math.min(1,nf*1.25),dk=Math.min(.8,nf*.75);
+ const shadeC=col=>osvMix(col,'#120f22',dk);
  c.setTransform(dpr,0,0,dpr,0,0);c.globalCompositeOperation='source-over';c.globalAlpha=1;
  /* sky and street */
- {const g=c.createLinearGradient(0,0,0,hy);g.addColorStop(0,`rgb(${8+120*day|0},${8+160*day|0},${20+210*day|0})`);g.addColorStop(1,`rgb(${20+170*day|0},${18+190*day|0},${40+200*day|0})`);c.fillStyle=g;c.fillRect(0,0,w,hy+2)}
- {const g=c.createLinearGradient(0,hy,0,h);g.addColorStop(0,`rgb(${30+110*day|0},${26+100*day|0},${36+90*day|0})`);g.addColorStop(1,`rgb(${14+90*day|0},${12+84*day|0},${20+76*day|0})`);c.fillStyle=g;c.fillRect(0,hy,w,h-hy)}
- /* the far end: a dark backdrop, then the fronts */
- {const a=P(-5.6,14,66),b=P(5.6,0,66);c.fillStyle=`rgb(${20+120*day|0},${18+100*day|0},${26+90*day|0})`;c.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1])}
- const dayW=['#c98f7a','#e6d2b0','#b8857a','#d9c7a0','#a8b8c0','#e0c0a8','#c0a890','#d8d0c0','#b89880'];
- for(const b of G.B){const q=[P(b.X,0,b.z0),P(b.X,b.h,b.z0),P(b.X,b.h,b.z1),P(b.X,0,b.z1)];c.fillStyle=day>.05?dayW[b.c%9]:'#0d0a14';c.globalAlpha=1;if(day>.05&&day<1)c.fillStyle=dayW[b.c%9];
-  c.beginPath();c.moveTo(...q[0]);for(const p of q.slice(1))c.lineTo(...p);c.closePath();c.fill();if(day<1){c.globalAlpha=1-day;c.fillStyle='#0d0a14';c.fill();c.globalAlpha=1}
-  /* the cornice */
-  const a=P(b.X,b.h,b.z0),e=P(b.X,b.h,b.z1);c.strokeStyle=day>.3?'rgba(80,60,50,.6)':'rgba(0,0,0,.6)';c.lineWidth=Math.max(1,f/b.z0*.2);c.beginPath();c.moveTo(...a);c.lineTo(...e);c.stroke()}
- c.globalCompositeOperation='lighter';
- const dot=(x,y,r,col,a)=>{if(a<.02)return;c.fillStyle=col;c.globalAlpha=Math.min(1,a)*.22;c.fillRect(x-r*1.8,y-r*1.8,r*3.6,r*3.6);c.globalAlpha=Math.min(1,a);c.fillRect(x-r/2,y-r/2,r,r)};
- const zstep=z=>Math.max(.32,z*.028),SP=Math.max(5,Math.min(8,w/150)); /* bulbs about this many pixels apart, however near */
- if(on>0){
-  /* the fronts: every light, in perspective; the windows dark with lit frames */
-  for(let bi=0;bi<G.B.length;bi++){const b=G.B[bi];let base=OSV_COL[b.c%OSV_COL.length],frame=OSV_COL[(b.c+4)%OSV_COL.length];
-   let A=1;if(s!==null){if(pat===0)A=((bi+bt)%3===0?1:.3)*(.45+.55*env);else if(pat===1)A=.3+.7*Math.max(flash,.25)*(.4+.6*env);else if(pat===3){base=pal[(bi+bt)%6];frame=pal[(bi+bt+3)%6];A=.4+.6*env}else A=.35+.4*env}
-   {const q=[P(b.X,0,b.z0),P(b.X,b.h,b.z0),P(b.X,b.h,b.z1),P(b.X,0,b.z1)];c.globalAlpha=Math.min(1,A)*on*.16;c.fillStyle=base;c.beginPath();c.moveTo(...q[0]);for(const p of q.slice(1))c.lineTo(...p);c.closePath();c.fill()} /* the wash of colour the bulbs give the whole front */
-   for(let z=b.z0;z<b.z1;z+=Math.max(.006,SP*z*z/(f*Math.abs(b.X)))){const sz=Math.max(1.1,Math.min(2.6,.03*f/z)),zl=z-b.z0,wf=s!==null&&pat===2?Math.max(0,1-Math.abs(z-(3+(s*14)%60))/4):0;
-    for(let y=.4;y<b.h;y+=Math.max(.02,SP*z/f)){let col=base,a=A;
-     if(b.win&&y>2.6&&y<b.h-.8){const u=zl%b.ww,v=(y-2.6)%b.wh;if(u>.45&&u<b.ww-.35&&v>.55&&v<b.wh-.35){const edge=Math.min(u-.45,b.ww-.35-u,v-.55,b.wh-.35-v);if(edge>.22)continue;col=frame;a*=1.1}}
-     if(y>b.h-.6){col=frame}
-     if(s===null)a*=.72+.28*Math.sin(t*2.2+z*3.1+y*5.3);
-     a=Math.max(a,wf);const[x,yy]=P(b.X,y,z);dot(x,yy,sz,col,a*on)}}}
-  /* the canopy: strands over the street from here to the far end */
-  for(let X=-5.2;X<=5.21;X+=.3)for(let z=1.6;z<62;z+=Math.max(.01,SP*z*z/(f*4.8))){const Y=6.4+Math.cos(X/5.6*1.4)*.5;let col=((Math.round(X/.3)+Math.round(z*3))%5===0)?'#7ab8ff':'#e8f2ff',a=.55+.45*Math.sin(t*3+X*7+z*2.3);
-   if(s!==null){const ring=((z/8-s*1.6)%1+1)%1;a=(.25+.75*env)*(ring<.22?1:.35)+flash*.4;if(pat===3||pat===0)col=ring<.22?pal[(Math.floor(z/8)+bt)%6]:col}
-   const[x,y]=P(X,Y,z);if(y<-5)continue;dot(x,y,Math.max(1,Math.min(2.4,.03*f/z)),col,a*on)}
-  /* the tree at the far end, and its star */
-  for(let j=0;j<26;j++){const yy=j/26*8,r=(1-j/26)*2.6,n=Math.max(3,Math.round(r*7));for(let i=0;i<n;i++){const an=i/n*6.283+j*.5+t*.4,X=Math.cos(an)*r,z=46+Math.sin(an)*r*.6;if(Math.sin(an)<-.2)continue;
-   const sp=((j/26*2.5+i/n-t*.35)%1+1)%1;let col='#5aff8a',a=sp<.3?1:.6;if(s!==null){col=sp<.3?pal[bt%6]:'#4aff7a';a=.5+.5*env}const[x,y]=P(X,yy,z);dot(x,y,1.6,col,a*on)}}
-  {const[x,y]=P(0,8.5,46);c.globalAlpha=on;const g=c.createRadialGradient(x,y,0,x,y,14+flash*10);g.addColorStop(0,'rgba(255,250,210,1)');g.addColorStop(1,'rgba(255,240,180,0)');c.fillStyle=g;c.fillRect(x-30,y-30,60,60)}
-  /* hanging pieces: white light trees, a turning gold carousel, a red ornament */
-  for(const[X,Z,col]of[[1.4,11,'#e8fff4'],[-1.8,20,'#cfe8ff'],[2.2,30,'#fff2c8']]){for(let j=0;j<12;j++){const yy=6-j*.25,r=j/12*.9,n=Math.max(2,Math.round(r*10)+2);for(let i=0;i<n;i++){const an=i/n*6.283+t*.6;const[x,y]=P(X+Math.cos(an)*r,yy,Z+Math.sin(an)*r*.5);dot(x,y,Math.max(1,.04*f/Z),s!==null?pal[(i+bt)%6]:col,(s!==null?.4+.6*env:.85)*on)}}}
-  {const X=-3,Z=8.5,Y=5.2;for(let ring=0;ring<2;ring++)for(let i=0;i<36;i++){const an=i/36*6.283+t*.5*(ring?-1:1);const[x,y]=P(X+Math.cos(an)*1.4,Y-ring*.9,Z+Math.sin(an)*.7);dot(x,y,Math.max(1,.045*f/Z),i%6===0?'#7ac8ff':'#ffc23a',(s!==null?.5+.5*env:.9)*on)}
-   for(let i=0;i<6;i++){const an=i/6*6.283+t*.5;const[x,y]=P(X+Math.cos(an)*1.2,Y-.45+Math.sin(t*2+i)*.15,Z+Math.sin(an)*.6);dot(x,y,Math.max(2,.12*f/Z),'#9ad8ff',.8*on)}}
-  {const X=2.8,Z=17,Y=5.4;for(let i=0;i<40;i++){const an=i/40*6.283,X2=X+Math.cos(an)*.7,Y2=Y+Math.sin(an)*.7;const[x,y]=P(X2,Y2,Z);dot(x,y,Math.max(1,.045*f/Z),s!==null?pal[(bt+1)%6]:'#ff4a5a',(s!==null?.4+.6*env:.85)*on)}}}
- if(on>0){c.globalCompositeOperation='lighter';const gl=c.createLinearGradient(0,hy,0,h),k=on*(s!==null?.25+.35*env:.3);gl.addColorStop(0,'rgba(0,0,0,0)');gl.addColorStop(.35,`rgba(200,90,220,${k*.5})`);gl.addColorStop(1,`rgba(120,90,255,${k*.35})`);c.globalAlpha=1;c.fillStyle=gl;c.fillRect(0,hy,w,h-hy)} /* the street lit by them */
+ {const g=c.createLinearGradient(0,0,0,hy);g.addColorStop(0,`rgb(${10+110*day|0},${10+150*day|0},${26+200*day|0})`);g.addColorStop(1,`rgb(${28+180*day|0},${24+190*day|0},${48+190*day|0})`);c.fillStyle=g;c.fillRect(0,0,w,hy+2)}
+ {const a=P(-HW,0,OSV.Z1),b=P(HW,0,OSV.Z1);c.fillStyle=shadeC('#9a948a');c.fillRect(0,a[1],w,h-a[1]);
+  const sw=(x0,x1)=>{const q=[P(x0,0,OSV.Z0-4),P(x1,0,OSV.Z0-4),P(x1,0,OSV.Z1),P(x0,0,OSV.Z1)];c.beginPath();c.moveTo(...q[0]);for(const p of q.slice(1))c.lineTo(...p);c.closePath();c.fill()};
+  c.fillStyle=shadeC('#b8b0a2');sw(-HW,-HW+2.2);sw(HW-2.2,HW); /* the pavements */
+  c.strokeStyle=shadeC('#77706a');c.lineWidth=1;c.beginPath();for(const X of[-HW+2.2,HW-2.2]){c.moveTo(...P(X,0,OSV.Z0-4));c.lineTo(...P(X,0,OSV.Z1))}c.stroke()}
+ /* the far end: a cross street with a backdrop of buildings, and the tree */
+ {const a=P(-HW-4,13,OSV.Z1),b=P(HW+4,0,OSV.Z1);OSV.endA=[a,b];c.fillStyle=shadeC('#b8433a');c.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
+  c.fillStyle=nf>.4?(osbLit()?'rgba(255,220,150,.14)':'rgba(255,220,150,.5)'):'rgba(40,40,60,.5)';for(let X=-HW-3;X<HW+3;X+=2.2)for(let Y=3;Y<12;Y+=2.6){const p=P(X,Y,OSV.Z1),q=P(X+1,Y+1.4,OSV.Z1);c.fillRect(p[0],q[1],q[0]-p[0],p[1]-q[1])}}
+ const glow=[],flush=()=>{if(!glow.length)return;c.save();c.globalCompositeOperation='lighter';for(let i=0;i<glow.length;i+=5){const x=glow[i],y=glow[i+1],r=glow[i+2],col=glow[i+3],a=Math.min(1,glow[i+4]);c.fillStyle=col;c.globalAlpha=a*.2;c.fillRect(x-r*1.9,y-r*1.9,r*3.8,r*3.8);c.globalAlpha=a;c.fillRect(x-r/2,y-r/2,r,r)}c.restore();glow.length=0};
+ const dot=(x,y,r,col,a)=>{if(a<.03)return;glow.push(x,y,r,col,a)},dz=(p,z,col,a)=>{if(a<.03)return;glow.push(p[0],p[1],Math.max(.9,Math.min(3,.075*f/z)),col,a)};
+ /* the fronts, far ones first */
+ const B=G.B.slice().sort((a,b)=>b.z0-a.z0);
+ for(const b of B){const X=b.side*HW,zA=b.z0,zB=b.z1,Hh=b.h,q=(za,zb,ya,yb)=>[P(X,ya,za),P(X,ya,zb),P(X,yb,zb),P(X,yb,za)],poly=(Q,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(...Q[0]);for(const p of Q.slice(1))c.lineTo(...p);c.closePath();c.fill()};
+  if(P(X,0,zA)[0]<-200&&b.side<0&&P(X,0,zB)[0]<-200)continue;if(P(X,0,zA)[0]>w+200&&b.side>0&&P(X,0,zB)[0]>w+200)continue;
+  /* each building in turn, far to near: its roof displays first, then its front over their feet (the parapet hides where they stand), so nearer
+     buildings hide what stands behind them */
+  let POST=null;if(on>0){
+   /* on the roof (from the real display: the lights covered the rooftops, with lit trees, two 30-foot carousels of 12 angels each,
+      the spinning Earth with Little Rock and Bethlehem marked, Santa and his reindeer, and toy soldiers) */
+   {const kind=b.tank?'trees':(b.side<0?['trees','trees','carousel','globe','santa','trees','soldiers','trees']:['trees','soldiers','trees','carousel','trees','santa','trees','trees'])[b.i%8],
+     zm=(zA+zB)/2,Xb=X+b.side*2.2,Yb=Hh+.1,a=(s!==null?.5+.5*env:.92)*on,cc=k=>s!==null?pal[(k+bt)%6]:null;
+    if(kind==='trees'||b.roof==='gable'){const n=Math.max(1,Math.round((zB-zA)/5));for(let m=0;m<n;m++){const Zt=zA+(m+.5)*(zB-zA)/n,Xt=b.roof==='gable'?X+b.side*1.2:Xb,Yt=b.roof==='gable'?Hh+1.2:Yb,TH=4.5+((b.i*7+m*3)%3)*1,c1=['#4aff7a','#ffffff','#ffd24a'][(b.i+m)%3];
+      for(let j=0;j<22;j++){const yy=Yt+j/22*TH,rr=(1-j/22)*TH*.3,nn=Math.max(3,Math.round(rr*14));for(let k=0;k<nn;k++){const an=k/nn*6.283+j*.4;dz(P(Xt+Math.cos(an)*rr,yy,Zt+Math.sin(an)*rr),Zt,cc(j+k)||((j+k)%5?c1:'#ff5a5a'),a)}}
+      dz(P(Xt,Yt+TH+.2,Zt),Zt,'#fff6c8',a)}}
+    else if(kind==='carousel'){POST=()=>{ /* the angel carousel (Yesterland's 2015 photo): a big twelve-sided wheel outlined in gold lights on a pole above the roof,
+      spokes from each corner down to a hub on the pole and chords crossing in a star, an outline angel with a trumpet at every corner (gold and
+      blue in turn, flat panels facing out), turning slowly */
+     const Xb=X-b.side*.4,R0=4.4,Yc=Yb+7,Yh=Yb+3.8, /* out over the edge of the front, as in the photo */rot=t*(s!==null?.5:.25),V=[];for(let k=0;k<12;k++){const an=k/12*6.283+rot;V.push([Xb+Math.cos(an)*R0,zm+Math.sin(an)*R0,an])}
+     const gold=cc(0)||'#ffc65a',seg=(A,B,col,n)=>{for(let u=0;u<=1.001;u+=1/n)dz(P(A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u,A[2]+(B[2]-A[2])*u),(A[2]+B[2])/2,col,a)};
+     for(let u=0;u<=1;u+=.06)dz(P(Xb,Yb+u*(Yh-Yb),zm),zm,'#fff0c8',a*.8); /* the pole */
+     for(let k=0;k<12;k++){const A=[V[k][0],Yc,V[k][1]],B=[V[(k+1)%12][0],Yc,V[(k+1)%12][1]],C=[V[(k+5)%12][0],Yc,V[(k+5)%12][1]];seg(A,B,gold,8);seg(A,[Xb,Yh,zm],gold,12);if(k%2===0)seg(A,C,gold,16)}
+     for(let k=0;k<12;k++){const[vx,vz,an]=V[k],tx=-Math.sin(an),tz=Math.cos(an),col=k%2?(cc(k)||'#3a6aff'):(cc(k+3)||'#ffc23a');
+      /* the angel, in the plane along the rim: u along it, v up; robe, wings, head and trumpet as one outline */
+      const O=[[-.1,0],[.25,.9],[.1,1.5],[-.15,1.6],[-.4,1.1],[-.1,0],null,[.1,1.4],[.6,1.9],[1,1.7],[.55,1.25],null,[-.1,1.4],[-.75,2],[-1,1.75],[-.5,1.2],null,[.15,1.5],[.7,1.62],[.85,1.75],[.85,1.5],[.7,1.62]];
+      let prev=null;for(const q of O){if(!q){prev=null;continue}const pt=[vx+tx*q[0],Yc+q[1]-.9,vz+tz*q[0]];if(prev)seg(prev,pt,col,6);prev=pt}
+      const hd=[vx+tx*.0,Yc+1.85-.9,vz+tz*.0];for(let m=0;m<8;m++){const q=m/8*6.283;dz(P(hd[0]+tx*Math.cos(q)*.17,hd[1]+Math.sin(q)*.17,hd[2]+tz*Math.cos(q)*.17),vz,col,a)}}
+     for(let k=0;k<6;k++){const an=k/6*6.283;dz(P(Xb+Math.cos(an)*.9,Yb+.4,zm+Math.sin(an)*.9),zm,'#bfe0ff',on*.7)}}} /* the floodlights at its foot */
+    else if(kind==='globe'){const R0=3,Yc=Yb+3.8,rot=t*.5;
+     for(let lo=0;lo<12;lo++)for(let la=-8;la<=8;la++){const L1=lo/12*6.283+rot,L2=la/8*Math.PI/2,x=Math.cos(L2)*Math.cos(L1),y=Math.sin(L2),z=Math.cos(L2)*Math.sin(L1);if(z*-b.side>.35&&false)continue;dz(P(Xb+x*R0,Yc+y*R0,zm+z*R0),zm,cc(lo)||(lo%3?'#6ab0ff':'#4aff8a'),a*(.55+.45*Math.max(0,-x*b.side)))}
+     for(const[lon,lat]of[[-.42+rot,.61],[.6+rot,.55]]){dz(P(Xb+Math.cos(lat)*Math.cos(lon)*R0,Yc+Math.sin(lat)*R0,zm+Math.cos(lat)*Math.sin(lon)*R0),zm,'#ffd24a',on)} /* Little Rock and Bethlehem */
+     for(let k=0;k<30;k++){const an=k/30*6.283-rot*1.6;dz(P(Xb+Math.cos(an)*R0*1.35,Yc+Math.sin(an)*.35,zm+Math.sin(an)*R0*1.35),zm,'#ff5a5a',a)} /* its ring */
+     for(let u=0;u<=1;u+=.1)dz(P(Xb,Yb+u*(Yc-Yb-R0),zm),zm,'#fff0c8',a)}
+    else if(kind==='santa'){const Xs=X+b.side*1.4,len=zB-zA,z0=zA+len*.08;for(let r_=0;r_<4;r_++)for(let pair=0;pair<2;pair++){const zr=z0+r_*1.6,xo=Xs+b.side*pair*.6,yb=Yb+.6+Math.sin(t*2+r_)*.08; /* the reindeer, two by two */
+      for(let u=0;u<=1;u+=.2){dz(P(xo,yb+.6,zr+u*1),zr,'#c89a5a',a);dz(P(xo,yb,zr+u*.1),zr,'#c89a5a',a);dz(P(xo,yb,zr+1-u*.1),zr,'#c89a5a',a);dz(P(xo,yb+.6+u*.5,zr-.1),zr,'#c89a5a',a)}dz(P(xo,yb+1.3,zr-.3),zr,'#e8d0a0',a);dz(P(xo,yb+1.4,zr),zr,'#e8d0a0',a)}
+     dz(P(Xs,Yb+1.7,z0-.4),z0,'#ff2a2a',on);const zs=z0+6.6;for(let u=0;u<=1;u+=.08){dz(P(Xs+b.side*.3,Yb+.5,zs+u*2.4),zs,'#ff3a3a',a);dz(P(Xs+b.side*.3,Yb+1.4,zs+.4+u*2),zs,'#ff3a3a',a);if(u<.3)dz(P(Xs+b.side*.3,Yb+.5+u*3,zs+u*.6),zs,'#ffd24a',a)}
+     for(let u=0;u<=1;u+=.15){dz(P(Xs+b.side*.3,Yb+1.5+u*.8,zs+1.4),zs,'#ff2a2a',a);dz(P(Xs+b.side*.3,Yb+2.4,zs+1.4),zs,'#ffffff',a)}}
+    else if(kind==='soldiers'){const n=Math.max(2,Math.round((zB-zA)/2.2));for(let m=0;m<n;m++){const zz=zA+(m+.5)*(zB-zA)/n,xs=X+b.side*1.2;
+      for(let u=0;u<=1;u+=.12){dz(P(xs,Yb+u*1.4,zz),zz,'#ff3a3a',a);dz(P(xs,Yb+1.4+u*.8,zz),zz,'#1a1aff',a)}dz(P(xs,Yb+1,zz+.15),zz,'#ffffff',a);dz(P(xs,Yb+.6,zz-.15),zz,'#ffffff',a);dz(P(xs,Yb+2.3,zz),zz,'#ffd24a',a)}}}
+  }flush();
+  poly(q(zA,zB,0,Hh),shadeC(b.wall));
+  /* the end wall where it stands taller than its neighbour, seen past the corner */
+  poly([P(X,0,zA),P(X,Hh,zA),P(X+b.side*3,Hh,zA),P(X+b.side*3,0,zA)],shadeC(osvMix(b.wall,'#000000',.25)));
+  /* brick coursing for the brownstones */
+  if(b.side<0&&nf<.7){c.strokeStyle='rgba(60,30,20,.12)';c.lineWidth=.6;c.beginPath();for(let y=.6;y<Hh;y+=.6){c.moveTo(...P(X,y,zA));c.lineTo(...P(X,y,zB))}c.stroke()}
+  /* storefront, awning, sign */
+  poly(q(zA+.5,zB-.5,.3,3.1),nf>.35?'#4a3a2a':'#2e3a44');if(nf>.35)poly(q(zA+.7,zB-.7,.5,2.9),`rgba(255,210,140,${on>0?.14:.5})`); /* shop windows: dim beside the Osborne Lights */
+  poly([P(X,3.4,zA+.3),P(X,3.4,zB-.3),P(X-b.side*1.2,2.8,zB-.3),P(X-b.side*1.2,2.8,zA+.3)],shadeC(b.awn));
+  for(let z=zA+.3;z<zB-.3;z+=.9){poly([P(X,3.4,z),P(X,3.4,z+.45),P(X-b.side*1.2,2.8,z+.45),P(X-b.side*1.2,2.8,z)],shadeC('#ffffff'))}
+  if(b.sign){const a=P(X,4.2,zA+1),e=P(X,4.2,zB-1),fs=Math.max(5,Math.min(26,f/((zA+zB)/2)*.75));c.save();c.fillStyle=shadeC(b.trim);poly(q(zA+1,zB-1,3.7,4.7),shadeC(b.side<0?'#2a2a32':'#f3ead3'));c.fillStyle=b.side<0?'#f3e2b0':'#3a2a2a';
+   c.save();c.textAlign='center';c.textBaseline='middle';const n_=b.sign.length,za_=zA+1.2,L_=(zB-1.2)-za_;for(let i=0;i<n_;i++){const z1_=za_+(b.side>0?n_-1-i:i)*L_/n_,z2_=z1_+L_/n_,p1=P(X,4.2,z1_),p2=P(X,4.2,z2_),zc=(z1_+z2_)/2,pc=P(X,4.2,zc),fz=Math.max(3,f/zc*.7);
+    c.font=`700 ${fz}px Georgia,serif`;const mw=c.measureText(b.sign[i]).width||1,sx=Math.min(1.3,Math.abs(p2[0]-p1[0])/mw*.95);if(sx<.08)continue;c.setTransform(dpr,0,0,dpr,0,0);c.translate(pc[0],pc[1]);c.scale(sx,1);c.fillText(b.sign[i],0,0)}c.restore()}
+  if(b.marquee){poly(q(zA+1.5,zB-1.5,4.8,6.6),shadeC('#7a1f2a'));for(let z=zA+1.8;z<zB-1.6;z+=.5)dot(...P(X,6.6,z),1.4,'#ffe9a0',nf>.3?(on>0?.4:.9):.35)}
+  /* windows: tall sashes with frames; San Francisco's bays stand out from the wall */
+  const nw=Math.max(2,Math.round((zB-zA)/2.6)),ww=(zB-zA)/nw;
+  for(let fl=1;fl<b.st;fl++){const y0=3.4+fl*((Hh-4.6)/b.st)+.3,y1=y0+((Hh-4.6)/b.st)*.62;
+   for(let i=0;i<nw;i++){const za=zA+i*ww+ww*.25,zb=za+ww*.5;const bay=b.bay&&i%2===0,Xo=bay?X-b.side*.6:X,Q=[P(Xo,y0,za),P(Xo,y0,zb),P(Xo,y1,zb),P(Xo,y1,za)];
+    if(bay)poly([P(X,y0-.2,za-.2),P(Xo,y0-.2,za),P(Xo,y1+.2,za),P(X,y1+.2,za-.2)],shadeC(osvMix(b.wall,'#000000',.15)));
+    poly(Q,nf>.35?((i*7+fl*3+b.i)%4?(on>0?'#4a3e3a':'#ffd88a'):'#2a2430'):'#3a4a5a');c.strokeStyle=shadeC(b.trim);c.lineWidth=Math.max(1,f/za*.06);c.beginPath();c.moveTo(...Q[0]);for(const p of Q.slice(1))c.lineTo(...p);c.closePath();c.stroke()}}
+  /* fire escapes on the brownstones */
+  if(b.esc){c.strokeStyle=shadeC('#1e1e24');c.lineWidth=Math.max(1,f/zA*.05);const zm=(zA+zB)/2;for(let fl=1;fl<b.st;fl++){const y=3.4+fl*((Hh-4.6)/b.st);c.beginPath();c.moveTo(...P(X-b.side*.9,y,zm-1.6));c.lineTo(...P(X-b.side*.9,y,zm+1.6));c.moveTo(...P(X-b.side*.9,y+.9,zm-1.6));c.lineTo(...P(X-b.side*.9,y+.9,zm+1.6));c.moveTo(...P(X-b.side*.9,y,zm-1.4));c.lineTo(...P(X-b.side*.9,y+((Hh-4.6)/b.st),zm+1.4));c.stroke()}}
+  /* cornice and roof */
+  poly(q(zA,zB,Hh-.7,Hh),shadeC(b.trim));poly([P(X,Hh,zA),P(X,Hh,zB),P(X-b.side*.7,Hh+.25,zB),P(X-b.side*.7,Hh+.25,zA)],shadeC(osvMix(b.trim,'#000000',.2)));
+  if(b.roof==='gable'){const zm=(zA+zB)/2;poly([P(X,Hh,zA+.4),P(X,Hh+2.6,zm),P(X,Hh,zB-.4)],shadeC(osvMix(b.wall,'#ffffff',.2)));c.strokeStyle=shadeC(b.trim);c.lineWidth=Math.max(1,f/zA*.08);c.beginPath();c.moveTo(...P(X,Hh,zA+.4));c.lineTo(...P(X,Hh+2.6,zm));c.lineTo(...P(X,Hh,zB-.4));c.stroke();b._peak=[X,Hh+2.6,zm]}
+  if(b.tank){const zm=(zA+zB)/2,Xt=X+b.side*2.5;c.strokeStyle=shadeC('#3a3028');c.lineWidth=Math.max(1,f/zm*.08);c.beginPath();for(const dz of[-.9,.9]){c.moveTo(...P(Xt,Hh,zm+dz));c.lineTo(...P(Xt,Hh+2,zm+dz*.8))}c.stroke();
+   poly([P(Xt,Hh+2,zm-1.1),P(Xt,Hh+2,zm+1.1),P(Xt,Hh+4.2,zm+1.1),P(Xt,Hh+4.2,zm-1.1)],shadeC('#8a6a4a'));poly([P(Xt,Hh+4.2,zm-1.2),P(Xt,Hh+5.2,zm),P(Xt,Hh+4.2,zm+1.2)],shadeC('#5a4a3a'))}
+  /* the lights on this front */
+  if(on>0){let base=OSV_COL[(b.i+(b.side>0?4:0))%OSV_COL.length],frame=OSV_COL[(b.i+(b.side>0?4:0)+3)%OSV_COL.length],A=1;const bi=b.i+(b.side>0?20:0);
+   if(s!==null){if(pat===0)A=((bi+bt)%3===0?1:.3)*(.45+.55*env);else if(pat===1)A=.3+.7*Math.max(flash,.25)*(.4+.6*env);else if(pat===3){base=pal[(bi+bt)%6];frame=pal[(bi+bt+3)%6];A=.4+.6*env}else A=.35+.4*env}
+   {const Q=q(zA,zB,3.4,Hh);c.save();c.globalCompositeOperation='lighter';c.globalAlpha=Math.min(1,A)*on*.22;c.fillStyle=base;c.beginPath();c.moveTo(...Q[0]);for(const p of Q.slice(1))c.lineTo(...p);c.closePath();c.fill();c.restore()} /* the colour wash the bulbs give the whole front */
+   const SP=Math.max(6,Math.min(9,w/130));
+   for(let z=zA;z<zB;z+=Math.max(.01,SP*z*z/(f*HW))){const wf=s!==null&&pat===2?Math.max(0,1-Math.abs(z-(OSV.Z0+(s*16)%80))/5):0;
+    for(let y=3.6;y<Hh;y+=Math.max(.03,SP*z/f)){let a=A*.85,col=base;if(y>Hh-.8){a=A;col=frame}
+     if(s===null)a*=.75+.25*Math.sin(t*2.2+z*3.1+y*5.3);dot(...P(X,y,z),Math.max(1,Math.min(2.4,.03*f/z)),col,Math.max(a,wf)*on)}}
+   for(let z=zA+.2;z<zB;z+=Math.max(.05,SP*z*z/(f*HW))){dot(...P(X,3.45,z),1.6,frame,A*on);if(s===null&&(((z*4-t*6)%3+3)%3)<1)dot(...P(X,Hh,z),2.2,'#ffffff',on)} /* the awning line, and chasers along the cornice */
+   if(b._peak){const[px,py,pz]=b._peak;for(let u=0;u<=1;u+=.04){dot(...P(X,Hh+(py-Hh)*u,zA+.4+(pz-zA-.4)*u),1.8,frame,A*on);dot(...P(X,Hh+(py-Hh)*u,zB-.4-(zB-.4-pz)*u),1.8,frame,A*on)}}
+  }flush();if(POST){POST();flush()}} /* the carousel overhangs its own front, so it goes on after it */
+ /* street lamps */
+ const lamps=[];for(let z=OSV.Z0+2;z<OSV.Z1;z+=11)for(const sd of[-1,1])lamps.push([sd*(HW-1.4),z]);lamps.sort((a,b)=>b[1]-a[1]);
+ /* the people: the park's guests on Streets of America, and the evening crowd */
+ const ppl=[];const G0=osbGeo(),ax=G.ax;
+ if(typeof guests!=='undefined')for(let i=0;i<guests.length;i++){const g=guests[i];if(g.st===7||g.st===1||g.st===2||g.st===3||!G0.inS(g.x,g.y))continue;const dx=g.x-G0.c[0],dy=g.y-G0.c[1],al=dx*ax[0]+dy*ax[1],ac=-dx*ax[1]+dy*ax[0];
+  const z=OSV.Z0+4+(al+95)/190*80,x=Math.max(-HW+.8,Math.min(HW-.8,ac*.12));for(let j=0;j<g.n;j++){const hh=(i*131+j*977)%1000/1000;ppl.push([x+(hh-.5)*1.6,z+((i*71+j*313)%1000/1000-.5)*2,(g.col+j)%6,(i+j)%5,(i*3+j)%5,t*7+i+j,g.st===0,0])}}
+ const busy=Math.max(.35,Math.min(1,(lit?1:.55)*(osbSeason()?1:.7)));
+ for(let i=0;i<G.W.length*busy;i++){const p=G.W[i],span=86,zz=OSV.Z0+2+(((p.z0+p.v*t)%span)+span)%span;for(let j=0;j<p.n;j++)ppl.push([p.x+j*.55,zz+j*.3,(p.c+j)%6,(p.sk+j)%5,(p.hr+j)%5,t*7*Math.abs(p.v||0)+p.ph+j,p.v!==0,p.v===0&&lit?1:0])}
+ /* the canopy: a tent of blue and violet lights over the street on a black steel frame (flat on top, sloping down to the posts),
+    from the near end to the tree */
+ const PX=HW-1.6,TY=8.8,EY2=6.2,cy=X=>{const a=Math.abs(X);return a<3.2?TY:TY-(a-3.2)/(PX-3.2)*(TY-EY2)};OSV.cy=cy;
+ if(on>0)for(let X=-PX;X<=PX+.01;X+=.3)for(let z=OSV.Z0-2;z<OSV.Z1-4;z+=Math.max(.012,7*z*z/(f*5))){const Y=cy(X),k_=(Math.round(X/.3)*7+Math.round(z*3))%9;let col=k_===0?'#ffffff':k_<4?'#6a6cff':k_<7?'#8a78ff':'#b0a0ff',a=.8+.2*Math.sin(t*3+X*7+z*2.3);
+  if(s!==null){const ring=((z/9-s*1.6)%1+1)%1;a=(.45+.55*env)*(ring<.22?1:.55)+flash*.35;if(pat===3||pat===0)col=ring<.22?pal[(Math.floor(z/9)+bt)%6]:col}
+  const p=P(X,Y,z);if(p[1]<-5)continue;dot(p[0],p[1],Math.max(1,Math.min(2.6,.034*f/z)),col,a*on)}
+ /* hanging from the canopy: lit trees (point up, a star on top), a gold geodesic ornament turning slowly, a red sleigh */
+ if(on>0){const HANG=[[1.8,13,'#5aff8a','#ffffff'],[-1.6,23,'#ffffff','#cfe0ff'],[2.4,33,'#4aff7a','#e8ffe8'],[-2.2,44,'#ffffff','#5aff8a']];
+  for(const[X0,Z0,c1,c2]of HANG){const top=cy(X0)-.4,Hh2=2.6,a=(s!==null?.45+.55*env:.9)*on;for(let j=0;j<=16;j++){const yy=top-j/16*Hh2,rr=j/16*1.05,n=Math.max(1,Math.round(rr*14));for(let k=0;k<n;k++){const an=k/n*6.283+t*.3;
+    if(Math.sin(an)<-.3)continue;dz(P(X0+Math.cos(an)*rr,yy,Z0+Math.sin(an)*rr*.5),Z0,s!==null&&(j+k+bt)%5===0?pal[(bt+j)%6]:((j+k)%4?c1:c2),a)}}
+   const[sx,sy]=P(X0,top+.25,Z0);glow.push(sx,sy,Math.max(1.5,.12*f/Z0),'#fff6c8',on)}
+  /* the gold ornament: an icosahedron's edges in strings of gold and orange lights */
+  {const X0=2.6,Z0=12,Y0=cy(2.6)-1.7,R0=1.25,ph=(1+Math.sqrt(5))/2,V=[[-1,ph,0],[1,ph,0],[-1,-ph,0],[1,-ph,0],[0,-1,ph],[0,1,ph],[0,-1,-ph],[0,1,-ph],[ph,0,-1],[ph,0,1],[-ph,0,-1],[-ph,0,1]],ro=t*.25,cr=Math.cos(ro),sr=Math.sin(ro),nv=Math.hypot(1,ph);
+   const Vr=V.map(([x,y,z])=>[(x*cr+z*sr)/nv*R0,y/nv*R0,(-x*sr+z*cr)/nv*R0]),a=(s!==null?.5+.5*env:.95)*on;
+   for(let i=0;i<12;i++)for(let k=i+1;k<12;k++){const A=Vr[i],B=Vr[k];if(Math.abs(Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2])-R0*2/nv)>.05)continue;
+    for(let u=0;u<=1.001;u+=.1)dz(P(X0+A[0]+(B[0]-A[0])*u,Y0+A[1]+(B[1]-A[1])*u,Z0+A[2]+(B[2]-A[2])*u),Z0,(i+k)%3?'#ffb43a':'#ffe08a',a)}}
+  /* the red sleigh */
+  {const X0=-2.6,Z0=19,Y0=cy(-2.6)-1.6,a=(s!==null?.5+.5*env:.9)*on;for(let u=0;u<=1.001;u+=.05){dz(P(X0-1+u*2,Y0,Z0),Z0,'#ff3a3a',a);dz(P(X0-1+u*1.5,Y0+.7,Z0),Z0,'#ff3a3a',a);if(u>.75)dz(P(X0+1+Math.sin((u-.75)*12)*.25,Y0+(u-.75)*3,Z0),Z0,'#ffd24a',a)}
+   for(let v=0;v<=1;v+=.15){dz(P(X0-1,Y0+v*.7,Z0),Z0,'#ff3a3a',a);dz(P(X0+.5,Y0+v*.7,Z0),Z0,'#ff3a3a',a)}}}
+ /* the tree at the far end */
+ {const Zt=OSV.Z1-6,TH=11;for(let j=0;j<30;j++){const yy=j/30*TH,rr=(1-j/30)*3.4,n=Math.max(3,Math.round(rr*8));for(let i=0;i<n;i++){const an=i/n*6.283+j*.5+t*.4;if(Math.sin(an)<-.2)continue;
+   const sp=((j/30*2.5+i/n-t*.35)%1+1)%1;let col='#5aff8a',a=sp<.3?1:.6;if(s!==null){col=sp<.3?pal[bt%6]:'#4aff7a';a=.5+.5*env}if(on>0)dot(...P(Math.cos(an)*rr,yy,Zt+Math.sin(an)*rr*.6),1.7,col,a*on);else if(j%3===0&&i%2===0){const p=P(Math.cos(an)*rr,yy,Zt+Math.sin(an)*rr*.6);c.fillStyle='#2f6a3a';c.fillRect(p[0]-1,p[1]-1,2,2)}}}
+  if(on>0){const[x,y]=P(0,TH+.6,Zt);glow.push(x,y,6+flash*5,'#fff6c8',on)}}
+ /* paint the lights (one pass, additive) */
+ c.globalCompositeOperation='lighter';for(let i=0;i<glow.length;i+=5){const x=glow[i],y=glow[i+1],r=glow[i+2],col=glow[i+3],a=Math.min(1,glow[i+4]);c.fillStyle=col;c.globalAlpha=a*.2;c.fillRect(x-r*1.9,y-r*1.9,r*3.8,r*3.8);c.globalAlpha=a;c.fillRect(x-r/2,y-r/2,r,r)}
+ if(on>0){const gl=c.createLinearGradient(0,hy,0,h),k=on*(s!==null?.18+.3*env:.22);gl.addColorStop(0,'rgba(0,0,0,0)');gl.addColorStop(.4,`rgba(200,90,220,${k*.5})`);gl.addColorStop(1,`rgba(120,110,255,${k*.35})`);c.globalAlpha=1;c.fillStyle=gl;c.fillRect(0,hy,w,h-hy)}
  c.globalCompositeOperation='source-over';c.globalAlpha=1;
- /* the street lamp on the right */
- {const a=P(4.6,0,5),b=P(4.6,4.2,5);c.strokeStyle='#08070c';c.lineWidth=Math.max(2,f/5*.12);c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();
-  c.fillStyle='#08070c';c.beginPath();c.arc(b[0],b[1],f/5*.18,0,7);c.fill();if(nf>.2){c.globalCompositeOperation='lighter';const g=c.createRadialGradient(b[0],b[1],0,b[0],b[1],f/5*.6);g.addColorStop(0,'rgba(255,220,150,.9)');g.addColorStop(1,'rgba(255,220,150,0)');c.fillStyle=g;c.fillRect(b[0]-f/5*.6,b[1]-f/5*.6,f/5*1.2,f/5*1.2);c.globalCompositeOperation='source-over'}}
+ {c.strokeStyle=nf>.3?'#0b0a12':'#3a3a42';for(let z=OSV.Z1-10;z>=OSV.Z0;z-=12){const lw=Math.max(1,f/z*.14);c.lineWidth=lw;c.beginPath();
+   for(const sd of[-1,1]){c.moveTo(...P(sd*PX,0,z));c.lineTo(...P(sd*PX,EY2,z))}c.moveTo(...P(-PX,EY2,z));c.lineTo(...P(-3.2,TY,z));c.lineTo(...P(3.2,TY,z));c.lineTo(...P(PX,EY2,z));c.stroke()}
+  c.lineWidth=1.5;c.beginPath();for(const X of[-PX,-3.2,3.2,PX]){const Y=cy(X);c.moveTo(...P(X,Y,OSV.Z0-2));c.lineTo(...P(X,Y,OSV.Z1-10))}c.stroke()} /* the black steel frame holding the canopy */
+ if(on>0&&OSV.endA){const[a,b]=OSV.endA;c.globalCompositeOperation='lighter';c.fillStyle='#fff0d0';c.globalAlpha=.85*on;for(let x=a[0];x<b[0];x+=3){c.fillRect(x,a[1],1.4,1.4)}for(let y=a[1];y<b[1];y+=3){c.fillRect(a[0],y,1.4,1.4);c.fillRect(b[0]-1.4,y,1.4,1.4)}
+  const mx=(a[0]+b[0])/2,r=(b[1]-a[1])*.22;for(let k=0;k<=24;k++){const an=Math.PI+k/24*Math.PI;c.fillRect(mx+Math.cos(an)*r,b[1]-r*1.1+Math.sin(an)*r,1.6,1.6)}c.globalAlpha=1;c.globalCompositeOperation='source-over'} /* the end building's outline and arched door */
+ /* lamps and people, far to near */
+ const items=[...lamps.map(l=>[l[0],l[1],'lamp']),...ppl].sort((a,b)=>b[1]-a[1]);
+ for(const it of items){const z=it[1];if(z<2.5)continue;const p=P(it[0],0,z),k=f/z;if(p[0]<-60||p[0]>w+60)continue;
+  if(it[2]==='lamp'){const top=P(it[0],4.4,z);c.strokeStyle='#1a1a20';c.lineWidth=Math.max(1,.14*k);c.beginPath();c.moveTo(...p);c.lineTo(...top);c.stroke();c.fillStyle='#1a1a20';c.fillRect(top[0]-.25*k,top[1]-.5*k,.5*k,.5*k);
+   if(nf>.2){c.globalCompositeOperation='lighter';const g=c.createRadialGradient(top[0],top[1]-.25*k,0,top[0],top[1]-.25*k,(on>0?.7:1.4)*k);g.addColorStop(0,`rgba(255,220,150,${on>0?.35:.9})`);g.addColorStop(1,'rgba(255,220,150,0)');c.fillStyle=g;c.fillRect(top[0]-1.4*k,top[1]-1.65*k,2.8*k,2.8*k);c.globalCompositeOperation='source-over'}continue}
+  const[x,,ci,sk,hr,ph,mv]=it,col=SHIRT[ci],sh=dk>0?osvMix(col,'#141a33',dk):col;person(c,p[0],p[1],k,sh,osvMix(SKIN[sk],'#141a33',dk),HAIR[hr],ph,mv,dk>.3);
+  if(on>0&&k>3){c.globalCompositeOperation='lighter';c.fillStyle=s!==null?pal[(ci+bt)%6]:'#ffb0d8';c.globalAlpha=.25*on;c.beginPath();c.arc(p[0],p[1]-1.56*k,.17*k,Math.PI*1.1,Math.PI*1.9);c.fill();c.globalAlpha=1;c.globalCompositeOperation='source-over'}}
  /* snow */
- if(s!==null){const k=Math.min(1,s/15,(OSB.D-s)/15),n=Math.round(260*k*(.5+.5*env));c.fillStyle='rgba(255,255,255,.85)';
+ if(on>0){const kk=s!==null?Math.min(1,s/15,(OSB.D-s)/15):0,n=Math.round(90*on+200*kk*(.5+.5*env)); /* the soap snow: drifting all evening, falling thick while the lights dance */c.fillStyle='rgba(255,255,255,.85)';
   for(let i=0;i<n;i++){const a=Math.abs((Math.sin(i*12.9898)*43758.5453)%1),b=Math.abs((Math.sin(i*78.233)*12345.678)%1),sp=.5+b,x=((a*w+Math.sin(t*.8+i)*14)%w+w)%w,y=((b*h+t*40*sp)%h),r=1+b*2.2;c.beginPath();c.arc(x,y,r,0,7);c.fill()}}
- /* the crowd */
- for(const p of G.P){const sc=p.s*h*.11,x=p.x*w,y=h-sc*(.55+p.d*.5)+Math.sin(t*1.3+p.d*9)*sc*.02;
-  c.fillStyle=`rgb(${10+p.c*14+60*day|0},${8+p.c*10+50*day|0},${16+p.c*12+40*day|0})`;c.beginPath();c.ellipse(x,y+sc*1.15,sc*.95,sc*.7,0,Math.PI,0);c.lineTo(x+sc*.95,h+2);c.lineTo(x-sc*.95,h+2);c.fill();
-  c.beginPath();c.arc(x,y,sc*.42,0,7);c.fill();
-  if(on>0){c.strokeStyle=`rgba(${s!==null?'255,160,230':'255,200,160'},${.18*on})`;c.lineWidth=1.2;c.beginPath();c.arc(x,y,sc*.42,Math.PI*1.1,Math.PI*1.9);c.stroke()}}
- if(!osbLit()&&nf>.3){c.fillStyle='rgba(255,255,255,.75)';c.font='600 14px system-ui';c.textAlign='center';c.fillText(osbSeason()?'The lights come on at 5:45 pm':'The Osborne Lights are on from 6 November to 4 January',w/2,hy-f*.3)}}
+ if(!osbLit()&&nf>.3){c.fillStyle='rgba(255,255,255,.75)';c.font='600 14px system-ui';c.textAlign='center';c.fillText(osbSeason()?'The lights come on at 5:45 pm':'The Osborne Lights are on from 6 November to 4 January',w/2,hy*.35)}}
